@@ -20,6 +20,19 @@ if (!defined('_PS_VERSION_')) {
 
 require_once dirname(__FILE__) . '/classes/BuhocPs9Scanner.php';
 
+// Herramientas para el MCP oficial de PrestaShop (src/). Solo existen a partir de PHP 8.1.
+if (version_compare(PHP_VERSION, '8.1.0', '>=')) {
+    spl_autoload_register(function ($class) {
+        $prefix = 'Buhoc\\Module\\Ps9Check\\';
+        if (strpos($class, $prefix) === 0) {
+            $file = dirname(__FILE__) . '/src/' . str_replace('\\', '/', substr($class, strlen($prefix))) . '.php';
+            if (is_file($file)) {
+                require_once $file;
+            }
+        }
+    });
+}
+
 class Buhocps9check extends Module
 {
     const GUIDE_URL = 'https://www.buhoc.com/migrar-prestashop-9/';
@@ -29,7 +42,7 @@ class Buhocps9check extends Module
     {
         $this->name = 'buhocps9check';
         $this->tab = 'administration';
-        $this->version = '1.0.0';
+        $this->version = '1.1.0';
         $this->author = 'Buhoc';
         $this->need_instance = 0;
         $this->bootstrap = true;
@@ -44,6 +57,17 @@ class Buhocps9check extends Module
     public function install()
     {
         return parent::install();
+    }
+
+    /**
+     * Permite que PrestaShop MCP Server (ps_mcp_server, PrestaShop 8.2+) encuentre las herramientas de src/,
+     * para preguntar a Claude u otro asistente qué fallará al migrar a PrestaShop 9.
+     *
+     * @return bool
+     */
+    public function isMcpCompliant()
+    {
+        return true;
     }
 
     public function getContent()
@@ -70,6 +94,8 @@ class Buhocps9check extends Module
             'guide_url' => self::GUIDE_URL,
             'partner_url' => self::PARTNER_URL,
             'ps_version' => _PS_VERSION_,
+            'mcp' => version_compare(_PS_VERSION_, '8.2.0', '>=') && version_compare(PHP_VERSION, '8.1.0', '>='),
+            'mcp_installed' => Module::isInstalled('ps_mcp_server') && Module::isEnabled('ps_mcp_server'),
         )));
 
         return $this->display(__FILE__, 'views/templates/admin/report.tpl');

@@ -95,3 +95,5 @@
   .bpc .bpc-intro, .bpc .bpc-cta { display: block; }
   .bpc .bpc-buttons { margin: 12px 0 0; }
 }
+.bpc .bpc-mcp { border-left: 5px solid #d97757; }
+.bpc .bpc-mcp p { margin: 0 0 6px; }

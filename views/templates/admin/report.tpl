@@ -19,6 +19,14 @@
     </div>
   </form>
 
+  {if $bpc.mcp}
+    <div class="bpc-card bpc-mcp">
+      <h2>{l s='Ask Claude what will break' mod='buhocps9check'}</h2>
+      <p>{l s='This module adds two tools to PrestaShop MCP Server, the official PrestaShop module that connects AI assistants such as Claude to your shop. Ask your assistant «What will break if I migrate to PrestaShop 9?» or use the «Plan my migration to PrestaShop 9» prompt.' mod='buhocps9check'}</p>
+      <p class="bpc-muted">{if $bpc.mcp_installed}{l s='PrestaShop MCP Server is installed: the tools are available. If your assistant does not see them, run the tool discovery in its configuration.' mod='buhocps9check'}{else}{l s='PrestaShop MCP Server is not installed. It is available in the PrestaShop Marketplace for PrestaShop 8.2 and later.' mod='buhocps9check'}{/if}</p>
+    </div>
+  {/if}
+
   {if $bpc.report}
     {assign var=r value=$bpc.report}
     <div class="bpc-summary">

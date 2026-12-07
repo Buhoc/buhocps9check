@@ -120,6 +120,13 @@ ES = {
     'Read the migration guide': 'Leer la guía de migración',
     'Factoría Digital (affiliate link)': 'Factoría Digital (enlace de afiliado)',
     'Developed by': 'Desarrollado por',
+    'Ask Claude what will break': 'Pregúntale a Claude qué fallará',
+    'This module adds two tools to PrestaShop MCP Server, the official PrestaShop module that connects AI assistants such as Claude to your shop. Ask your assistant «What will break if I migrate to PrestaShop 9?» or use the «Plan my migration to PrestaShop 9» prompt.':
+        'Este módulo añade dos herramientas a PrestaShop MCP Server, el módulo oficial de PrestaShop que conecta asistentes de IA como Claude con tu tienda. Pregúntale a tu asistente «¿Qué fallará si migro a PrestaShop 9?» o usa la instrucción «Plan my migration to PrestaShop 9».',
+    'PrestaShop MCP Server is installed: the tools are available. If your assistant does not see them, run the tool discovery in its configuration.':
+        'PrestaShop MCP Server está instalado: las herramientas ya están disponibles. Si tu asistente no las ve, lanza el descubrimiento de herramientas desde su configuración.',
+    'PrestaShop MCP Server is not installed. It is available in the PrestaShop Marketplace for PrestaShop 8.2 and later.':
+        'PrestaShop MCP Server no está instalado. Lo encontrarás en el Marketplace de PrestaShop, para PrestaShop 8.2 y posteriores.',
     'PrestaShop 9 Compatibility Checker': 'Comprobador de compatibilidad con PrestaShop 9',
 }
 

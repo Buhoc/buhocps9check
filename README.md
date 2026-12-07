@@ -41,6 +41,24 @@ de memoria, multitienda y volumen de datos a migrar.
 
 Cada problema indica el archivo y la línea. El informe se puede descargar en CSV.
 
+### Pregúntale a Claude qué se romperá
+
+En PrestaShop **8.2 o superior** con PHP 8.1, el módulo funciona con el
+servidor MCP oficial de PrestaShop
+(módulo «PrestaShop MCP Server», que viene con PrestaShop 9.2). Con la tienda
+conectada a Claude, puedes pedirle en lenguaje normal «¿qué fallará si paso a
+PrestaShop 9?» y usará estas herramientas:
+
+| Herramienta | Qué hace |
+|---|---|
+| `buhocps9check-compatibility_report` | Informe completo: servidor, tema, overrides y módulos instalados con problemas. |
+| `buhocps9check-module_check` | Todos los problemas de un módulo, con archivo y línea. |
+| `buhocps9check-migration_plan` (prompt) | Pide a Claude un plan de migración ordenado por prioridad. |
+
+Son de solo lectura: Claude puede consultar el análisis, pero no cambiar nada.
+Si el servidor MCP no ve las herramientas, entra en su configuración y vuelve a
+detectar los módulos compatibles.
+
 ### De dónde salen los datos
 
 Las listas de clases, métodos y hooks retirados no están escritas a mano: salen
@@ -57,6 +75,8 @@ copia de la tienda antes de migrar.
 
 - PrestaShop **1.6.1 a 9.x** (probado en 1.6.1.24, 1.7.8.11 y 9.2.1).
 - PHP 5.6 o superior.
+- Para usarlo desde Claude: PrestaShop 8.2 o superior, PHP 8.1 y el módulo
+  PrestaShop MCP Server.
 
 ## Instalación
 
@@ -91,6 +111,11 @@ break when you move to PrestaShop 9. It is read-only.
 - **Server:** PHP version, required extensions, memory limit, multistore and
   data volume.
 - File and line for every finding, and a CSV export.
+- **Ask Claude:** on PrestaShop 8.2+ with PHP 8.1 it works with the official
+  PrestaShop MCP Server module (included with PrestaShop 9.2). It
+  adds the read-only tools `buhocps9check-compatibility_report` and
+  `buhocps9check-module_check`, and the prompt `buhocps9check-migration_plan`,
+  so Claude can tell you what will break and draft a migration plan.
 
 The removed classes, methods and hooks come from comparing the code of
 PrestaShop 1.6.1.24 and 1.7.8.11 with 9.2.1 (see `tools/`). It reads the code
