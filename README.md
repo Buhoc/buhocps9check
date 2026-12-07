@@ -1,0 +1,105 @@
+# Buhoc PrestaShop 9 Compatibility Checker · Módulo gratuito para PrestaShop
+
+¿Qué fallará al pasar tu tienda a **PrestaShop 9**? Este módulo se instala en
+tu tienda **actual** (PrestaShop **1.6, 1.7, 8 o 9**) y revisa el código de cada
+módulo, el tema, los overrides y el servidor. En un minuto tienes la lista de lo
+que hay que actualizar, sustituir o revisar antes de migrar.
+
+**Solo lee:** no cambia nada en la tienda.
+
+Módulo gratuito y de código abierto (licencia MIT) de [Buhoc](https://www.buhoc.com).
+
+📖 **Guía para migrar a PrestaShop 9:** [www.buhoc.com/migrar-prestashop-9/](https://www.buhoc.com/migrar-prestashop-9/)
+
+## Qué comprueba
+
+**Módulos** (lee su código, no los ejecuta):
+
+- Compatibilidad declarada: si el módulo dice que solo llega a 1.7 u 8,
+  PrestaShop 9 no lo instalará.
+- Llamadas a **métodos y clases que ya no existen** en PrestaShop 9, como
+  `Tools::jsonEncode`, `Tools::displayPrice` o `addJquery`.
+- **Hooks que PrestaShop 9 ya no ejecuta** (`displayHomeTab`, `displayPayment`…).
+- Módulos de pago de 1.6 sin el hook `paymentOptions`.
+- Funciones **eliminadas en PHP 8** (`each`, `create_function`, `mysql_*`…) y
+  obsoletas (`utf8_encode`, `strftime`).
+- `ObjectModel` con `__get()` sin tipos (error fatal en PrestaShop 9.2) y uso
+  del servicio `twig`, privado en PrestaShop 9.
+- Funciones de PHP usadas como modificadores en plantillas Smarty.
+- Módulos nativos que PrestaShop 9 ya no incluye.
+
+**Tema:** temas de 1.6 (no sirven en PrestaShop 9) y versión máxima declarada en
+`theme.yml`.
+
+**Overrides:** cada archivo de `override/`, avisando si la clase sobrescrita ya
+no existe en PrestaShop 9.
+
+**Servidor y tienda:** versión de PHP, extensiones que pide PrestaShop 9, límite
+de memoria, multitienda y volumen de datos a migrar.
+
+Cada problema indica el archivo y la línea. El informe se puede descargar en CSV.
+
+### De dónde salen los datos
+
+Las listas de clases, métodos y hooks retirados no están escritas a mano: salen
+de comparar el código de PrestaShop **1.6.1.24** y **1.7.8.11** con el de
+**9.2.1**. Las herramientas están en `tools/`.
+
+### Límites
+
+El análisis busca problemas conocidos en el código; no puede ejecutar los
+módulos. Un módulo sin problemas detectados también conviene probarlo en una
+copia de la tienda antes de migrar.
+
+## Requisitos
+
+- PrestaShop **1.6.1 a 9.x** (probado en 1.6.1.24, 1.7.8.11 y 9.2.1).
+- PHP 5.6 o superior.
+
+## Instalación
+
+1. Descarga `buhocps9check-x.y.z.zip` desde
+   [Releases](https://github.com/Buhoc/buhocps9check/releases). No uses el
+   botón «Download ZIP» de GitHub: crea una carpeta con otro nombre y
+   PrestaShop no reconoce el módulo.
+2. En el back office, ve a **Módulos → Gestor de módulos → Subir un módulo**
+   (en 1.6: **Módulos y servicios → Añadir nuevo módulo**).
+3. Pulsa **Configurar** en «Buhoc Comprobador de compatibilidad con PrestaShop 9»
+   y después **Analizar mi tienda**.
+
+## Idiomas
+
+Inglés y español incluidos.
+
+---
+
+## English
+
+**Buhoc PrestaShop 9 Compatibility Checker** is a free module you install on
+your **current** shop (PrestaShop **1.6, 1.7, 8 or 9**) to find out what will
+break when you move to PrestaShop 9. It is read-only.
+
+- **Modules:** declared maximum version, calls to classes and methods removed in
+  PrestaShop 9, hooks PrestaShop 9 no longer runs, 1.6 payment modules, PHP
+  functions removed or deprecated in PHP 8, untyped `ObjectModel::__get()`,
+  the private `twig` service, PHP functions used as Smarty modifiers, and native
+  modules PrestaShop 9 no longer ships.
+- **Theme:** 1.6 themes and the maximum version declared in `theme.yml`.
+- **Overrides:** flags overrides of classes removed in PrestaShop 9.
+- **Server:** PHP version, required extensions, memory limit, multistore and
+  data volume.
+- File and line for every finding, and a CSV export.
+
+The removed classes, methods and hooks come from comparing the code of
+PrestaShop 1.6.1.24 and 1.7.8.11 with 9.2.1 (see `tools/`). It reads the code
+and cannot run modules, so still test them on a copy of the shop.
+
+Install the zip from [Releases](https://github.com/Buhoc/buhocps9check/releases),
+not GitHub's "Download ZIP". Works on PrestaShop 1.6.1 to 9.x with PHP 5.6+.
+MIT licensed.
+
+Migration guide (in Spanish): https://www.buhoc.com/migrar-prestashop-9/
+
+---
+
+Desarrollado por [Buhoc](https://www.buhoc.com) · Módulos para PrestaShop.

@@ -1,0 +1,124 @@
+{*
+ * Buhoc PrestaShop 9 Compatibility Checker
+ *
+ * @author    Buhoc <https://www.buhoc.com>
+ * @copyright Buhoc
+ * @license   MIT
+ *}
+<div class="buhoc-admin bpc">
+  <header class="bs-header"><img src="{$bpc.logo|escape:'htmlall':'UTF-8'}" alt="Buhoc"><div><span class="bs-eyebrow">{l s='BUHOC · MIGRATION' mod='buhocps9check'}</span><h1>{l s='PrestaShop 9 compatibility' mod='buhocps9check'}</h1></div><span class="bs-shop">{$bpc.shop|escape:'htmlall':'UTF-8'}</span></header>
+
+  <form method="post" action="{$bpc.action|escape:'htmlall':'UTF-8'}" class="bpc-card bpc-intro">
+    <div>
+      <h2>{l s='What will break when you move to PrestaShop 9?' mod='buhocps9check'}</h2>
+      <p>{l s='The analysis reads the code of every module, your theme, your overrides and the server. It changes nothing in the shop. On shops with many modules it can take a minute.' mod='buhocps9check'}</p>
+    </div>
+    <div class="bpc-buttons">
+      <button type="submit" name="submitBuhocps9checkScan" value="1" class="btn btn-primary bpc-scan" data-busy="{l s='Analysing…' mod='buhocps9check'}">{if $bpc.report}{l s='Analyse again' mod='buhocps9check'}{else}{l s='Analyse my shop' mod='buhocps9check'}{/if}</button>
+      {if $bpc.report}<button type="submit" name="submitBuhocps9checkCsv" value="1" class="btn btn-default">{l s='Download CSV' mod='buhocps9check'}</button>{/if}
+    </div>
+  </form>
+
+  {if $bpc.report}
+    {assign var=r value=$bpc.report}
+    <div class="bpc-summary">
+      <div class="bpc-stat bpc-blocker"><strong>{$r.blockers|intval}</strong><span>{l s='Blocking problems' mod='buhocps9check'}</span></div>
+      <div class="bpc-stat bpc-warning"><strong>{$r.counts.review|intval}</strong><span>{l s='Modules to review' mod='buhocps9check'}</span></div>
+      <div class="bpc-stat bpc-retired"><strong>{$r.counts.retired|intval}</strong><span>{l s='Native modules not in PrestaShop 9' mod='buhocps9check'}</span></div>
+      <div class="bpc-stat bpc-ok"><strong>{$r.ok_modules|intval}</strong><span>{l s='Modules without problems' mod='buhocps9check'}</span></div>
+    </div>
+    <p class="bpc-muted">{l s='Counts cover installed modules. Analysis of %1$s. Data: %2$s.' sprintf=[$r.date, $r.source] mod='buhocps9check'}</p>
+
+    <div class="bpc-cols">
+      <div class="bpc-card">
+        <h2>{l s='Server and shop' mod='buhocps9check'}</h2>
+        <table class="table bpc-table">
+          <tbody>
+            {foreach $r.env as $row}
+              <tr>
+                <th>{$row.label|escape:'htmlall':'UTF-8'}</th>
+                <td><span class="bpc-dot bpc-dot-{$row.status|escape:'htmlall':'UTF-8'}"></span>{$row.value|escape:'htmlall':'UTF-8'}{if $row.note}<small>{$row.note|escape:'htmlall':'UTF-8'}</small>{/if}</td>
+              </tr>
+            {/foreach}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="bpc-card">
+        <h2>{l s='Theme' mod='buhocps9check'}</h2>
+        <p><span class="bpc-badge bpc-badge-{$r.theme.status|escape:'htmlall':'UTF-8'}">{$r.theme.name|escape:'htmlall':'UTF-8'}</span></p>
+        <p>{$r.theme.message|escape:'htmlall':'UTF-8'}</p>
+
+        <h2 class="bpc-sub">{l s='Overrides' mod='buhocps9check'}</h2>
+        {if $r.overrides}
+          <ul class="bpc-list">
+            {foreach $r.overrides as $override}
+              <li><span class="bpc-badge bpc-badge-{$override.severity|escape:'htmlall':'UTF-8'}">{$override.class|escape:'htmlall':'UTF-8'}</span> {$override.message|escape:'htmlall':'UTF-8'}<code>{$override.file|escape:'htmlall':'UTF-8'}</code></li>
+            {/foreach}
+          </ul>
+        {else}
+          <p>{l s='No overrides: nothing to move.' mod='buhocps9check'}</p>
+        {/if}
+      </div>
+    </div>
+
+    <div class="bpc-card">
+      <h2>{l s='Modules' mod='buhocps9check'}</h2>
+      <div class="bpc-filters" role="group">
+        <button type="button" class="btn btn-default active" data-bpc-filter="problems">{l s='With problems' mod='buhocps9check'}</button>
+        <button type="button" class="btn btn-default" data-bpc-filter="installed">{l s='Installed' mod='buhocps9check'}</button>
+        <button type="button" class="btn btn-default" data-bpc-filter="all">{l s='All, including not installed' mod='buhocps9check'}</button>
+      </div>
+      <table class="table bpc-table bpc-modules">
+        <thead><tr><th>{l s='Module' mod='buhocps9check'}</th><th>{l s='Version' mod='buhocps9check'}</th><th>{l s='Result' mod='buhocps9check'}</th><th>{l s='Details' mod='buhocps9check'}</th></tr></thead>
+        <tbody>
+          {foreach $r.modules as $module}
+            <tr data-installed="{if $module.installed}1{else}0{/if}" data-problem="{if $module.status == 'blocked' || $module.status == 'review' || $module.status == 'retired'}1{else}0{/if}">
+              <td><strong>{$module.display_name|escape:'htmlall':'UTF-8'}</strong><br><code>{$module.name|escape:'htmlall':'UTF-8'}</code>{if $module.author} · {$module.author|escape:'htmlall':'UTF-8'}{/if}
+                {if !$module.installed}<br><span class="bpc-tag">{l s='Not installed' mod='buhocps9check'}</span>{elseif !$module.active}<br><span class="bpc-tag">{l s='Disabled' mod='buhocps9check'}</span>{/if}
+              </td>
+              <td>{$module.version|escape:'htmlall':'UTF-8'}</td>
+              <td><span class="bpc-status bpc-status-{$module.status|escape:'htmlall':'UTF-8'}">{$module.status_label|escape:'htmlall':'UTF-8'}</span></td>
+              <td>
+                {if $module.issues}
+                  <ul class="bpc-issues">
+                    {foreach $module.issues as $issue}
+                      <li class="bpc-sev-{$issue.severity|escape:'htmlall':'UTF-8'}">
+                        {$issue.message|escape:'htmlall':'UTF-8'}{if $issue.count > 1} <span class="bpc-tag">×{$issue.count|intval}</span>{/if}
+                        {if $issue.where}<details><summary>{l s='Where' mod='buhocps9check'}</summary><code>{foreach $issue.where as $where}{$where|escape:'htmlall':'UTF-8'}<br>{/foreach}</code></details>{/if}
+                      </li>
+                    {/foreach}
+                  </ul>
+                {elseif $module.status == 'retired'}
+                  {l s='PrestaShop 9 no longer ships this native module. Look for an alternative if you use it.' mod='buhocps9check'}
+                {elseif $module.status == 'native'}
+                  {l s='PrestaShop 9 installs its own version.' mod='buhocps9check'}
+                {elseif $module.status == 'ready'}
+                  {l s='Declares compatibility with PrestaShop 9 and no problems were found in its code.' mod='buhocps9check'}
+                {elseif $module.status == 'probable'}
+                  {l s='No problems found in its code. Test it in a copy of the shop.' mod='buhocps9check'}
+                {/if}
+              </td>
+            </tr>
+          {/foreach}
+        </tbody>
+      </table>
+      <p class="bpc-empty" hidden>{l s='No modules with problems.' mod='buhocps9check'}</p>
+      <p class="bpc-muted">{l s='The analysis looks for known problems in the code: it cannot run the modules. A module without problems found should still be tested in a copy of the shop.' mod='buhocps9check'}</p>
+    </div>
+  {/if}
+
+  <div class="bpc-card bpc-cta">
+    <div>
+      <h2>{l s='Ready to migrate?' mod='buhocps9check'}</h2>
+      <p>{l s='Our guide explains step by step how to move to PrestaShop 9 without losing products, customers or orders, and what to do with each problem in this report.' mod='buhocps9check'}</p>
+      <p class="bpc-muted">{l s='Factoría Digital is a hosting provider specialised in PrestaShop that also handles migrations. Buhoc is an affiliate: if you sign up through this link we get a commission, at no extra cost to you.' mod='buhocps9check'}</p>
+    </div>
+    <div class="bpc-buttons">
+      <a class="btn btn-primary" href="{$bpc.guide_url|escape:'htmlall':'UTF-8'}" target="_blank" rel="noopener">{l s='Read the migration guide' mod='buhocps9check'}</a>
+      <a class="btn btn-default" href="{$bpc.partner_url|escape:'htmlall':'UTF-8'}" target="_blank" rel="sponsored noopener">{l s='Factoría Digital (affiliate link)' mod='buhocps9check'}</a>
+    </div>
+  </div>
+
+  <footer class="bs-footer">{l s='Developed by' mod='buhocps9check'} <strong>Buhoc</strong> · {l s='PrestaShop 9 Compatibility Checker' mod='buhocps9check'} {$bpc.version|escape:'htmlall':'UTF-8'} · <a href="https://www.buhoc.com/" target="_blank" rel="noopener">buhoc.com</a></footer>
+</div>

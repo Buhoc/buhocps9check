@@ -1,0 +1,97 @@
+/* Buhoc · back office (same header and footer as every Buhoc module) */
+.buhoc-admin {
+  --bs-navy: #0d2757;
+  --bs-blue: #1d5b98;
+  --bs-sky: #3f8fd2;
+  --bs-line: #e3e9f2;
+  --bs-soft: #f3f7fc;
+  --bs-muted: #6b7a90;
+  max-width: 1280px;
+  margin: auto;
+  color: var(--bs-navy);
+}
+.buhoc-admin .bs-header {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  padding: 22px 24px;
+  margin-bottom: 24px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #2466a8 0%, #173f7a 55%, #0d2757 100%);
+  color: #fff;
+}
+.buhoc-admin .bs-header img {
+  box-sizing: border-box;
+  width: 80px;
+  height: 80px;
+  padding: 8px;
+  object-fit: contain;
+  flex-shrink: 0;
+  background: #fff;
+  border: 1px solid rgba(255, 255, 255, .35);
+  border-radius: 10px;
+}
+.buhoc-admin .bs-header h1 { color: #fff; font-size: 28px; margin: 5px 0 8px; font-weight: 700; }
+.buhoc-admin .bs-eyebrow { font-size: 11px; letter-spacing: 2px; color: #d6e8ff; font-weight: bold; }
+.buhoc-admin .bs-shop { margin-left: auto; background: rgba(255, 255, 255, .16); color: #fff; padding: 9px 16px; border-radius: 20px; font-weight: 600; }
+.buhoc-admin .bs-footer { text-align: center; color: var(--bs-muted); padding: 20px; }
+@media (max-width: 767px) {
+  .buhoc-admin .bs-header { padding: 18px; gap: 12px; flex-wrap: wrap; }
+  .buhoc-admin .bs-header h1 { font-size: 24px; }
+  .buhoc-admin .bs-shop { margin-left: 0; max-width: 100%; overflow-wrap: anywhere; }
+}
+
+/* PrestaShop 9 compatibility */
+.buhoc-admin .bs-header > div { min-width: 0; }
+.buhoc-admin .bs-eyebrow { display: block; }
+.bpc .bpc-card { background: #fff; border: 1px solid var(--bs-line); border-radius: 10px; padding: 20px; margin-bottom: 18px; }
+.bpc .bpc-card h2 { color: var(--bs-navy); font-size: 18px; font-weight: 700; margin: 0 0 14px; padding: 0; border: 0; text-transform: none; }
+.bpc .bpc-card h2.bpc-sub { margin-top: 22px; }
+.bpc .bpc-intro, .bpc .bpc-cta { display: flex; align-items: center; gap: 20px; }
+.bpc .bpc-intro p, .bpc .bpc-cta p { margin: 0 0 6px; }
+.bpc .bpc-buttons { display: flex; flex-wrap: wrap; gap: 10px; margin-left: auto; flex-shrink: 0; }
+.bpc .bpc-cta { background: var(--bs-soft); }
+.bpc .bpc-muted { color: var(--bs-muted); font-size: 12px; }
+.bpc .bpc-summary { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 8px; }
+.bpc .bpc-stat { background: #fff; border: 1px solid var(--bs-line); border-left: 5px solid var(--bs-sky); border-radius: 10px; padding: 14px 16px; }
+.bpc .bpc-stat strong { display: block; font-size: 30px; line-height: 1.1; }
+.bpc .bpc-stat span { color: var(--bs-muted); }
+.bpc .bpc-blocker { border-left-color: #c62828; }
+.bpc .bpc-warning { border-left-color: #e0a100; }
+.bpc .bpc-retired { border-left-color: #8a6bc4; }
+.bpc .bpc-ok { border-left-color: #1e8e5a; }
+.bpc .bpc-cols { display: grid; grid-template-columns: 3fr 2fr; gap: 18px; }
+.bpc .bpc-table th, .bpc .bpc-table td { vertical-align: top !important; }
+.bpc .bpc-table tbody th { width: 38%; font-weight: 600; }
+.bpc .bpc-table small { display: block; color: var(--bs-muted); margin-top: 3px; }
+.bpc .bpc-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 7px; background: var(--bs-sky); }
+.bpc .bpc-dot-ok { background: #1e8e5a; }
+.bpc .bpc-dot-warning { background: #e0a100; }
+.bpc .bpc-dot-blocker { background: #c62828; }
+.bpc .bpc-badge, .bpc .bpc-status { display: inline-block; border-radius: 12px; padding: 2px 10px; font-weight: 600; font-size: 12px; background: #e6eef8; color: var(--bs-navy); white-space: nowrap; }
+.bpc .bpc-badge-ok, .bpc .bpc-status-ready, .bpc .bpc-status-native { background: #dff3e8; color: #13683f; }
+.bpc .bpc-status-probable { background: #e8f2fb; color: #1d5b98; }
+.bpc .bpc-badge-warning, .bpc .bpc-status-review { background: #fff3d6; color: #6b5200; }
+.bpc .bpc-badge-blocker, .bpc .bpc-status-blocked { background: #fde3e1; color: #a1211b; }
+.bpc .bpc-status-retired { background: #eee7f8; color: #5a3f8c; }
+.bpc .bpc-status-self { background: #eef1f5; color: var(--bs-muted); }
+.bpc .bpc-list { padding-left: 0; list-style: none; }
+.bpc .bpc-list li { margin-bottom: 8px; }
+.bpc .bpc-list code { display: block; margin-top: 2px; }
+.bpc .bpc-tag { background: #eef1f5; border-radius: 4px; color: var(--bs-muted); font-size: 11px; padding: 1px 6px; }
+.bpc .bpc-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.bpc .bpc-filters .active { background: var(--bs-blue); border-color: var(--bs-blue); color: #fff; }
+.bpc .bpc-issues { margin: 0; padding-left: 18px; }
+.bpc .bpc-issues li { margin-bottom: 6px; }
+.bpc .bpc-issues li::marker { color: var(--bs-sky); }
+.bpc .bpc-issues .bpc-sev-blocker::marker { color: #c62828; }
+.bpc .bpc-issues .bpc-sev-warning::marker { color: #e0a100; }
+.bpc .bpc-issues details summary { cursor: pointer; color: var(--bs-blue); font-size: 12px; }
+.bpc .bpc-issues details code { display: block; font-size: 11px; white-space: normal; word-break: break-all; }
+.bpc .bpc-hidden { display: none; }
+@media (max-width: 991px) {
+  .bpc .bpc-summary { grid-template-columns: 1fr 1fr; }
+  .bpc .bpc-cols { grid-template-columns: 1fr; }
+  .bpc .bpc-intro, .bpc .bpc-cta { display: block; }
+  .bpc .bpc-buttons { margin: 12px 0 0; }
+}
