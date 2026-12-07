@@ -9,7 +9,9 @@ que hay que actualizar, sustituir o revisar antes de migrar.
 
 Módulo gratuito y de código abierto (licencia MIT) de [Buhoc](https://www.buhoc.com).
 
-📖 **Guía para migrar a PrestaShop 9:** [www.buhoc.com/migrar-prestashop-9/](https://www.buhoc.com/migrar-prestashop-9/)
+📖 **Guía completa, instalación paso a paso y preguntas frecuentes:** [www.buhoc.com/comprobar-compatibilidad-prestashop-9/](https://www.buhoc.com/comprobar-compatibilidad-prestashop-9/)
+
+🚚 **Guía para migrar a PrestaShop 9:** [www.buhoc.com/migrar-prestashop-9/](https://www.buhoc.com/migrar-prestashop-9/)
 
 ## Qué comprueba
 
@@ -97,6 +99,8 @@ and cannot run modules, so still test them on a copy of the shop.
 Install the zip from [Releases](https://github.com/Buhoc/buhocps9check/releases),
 not GitHub's "Download ZIP". Works on PrestaShop 1.6.1 to 9.x with PHP 5.6+.
 MIT licensed.
+
+Full guide (in Spanish): https://www.buhoc.com/comprobar-compatibilidad-prestashop-9/
 
 Migration guide (in Spanish): https://www.buhoc.com/migrar-prestashop-9/
 
