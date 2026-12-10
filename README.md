@@ -50,6 +50,10 @@ para completar, la forma de trabajo (entorno de desarrollo, un mes aproximado,
 paso a producción tras las pruebas con una hora de parada), el tema y los
 módulos con problemas. Se copia con formato, como código HTML o se descarga.
 
+Los módulos oficiales gratuitos (PayPal, Redsys, Stripe, Correos, Packlink…)
+llevan su propia anotación y su propia lista en la nota, porque no hay que
+pedírselos al cliente. La lista de esos módulos se puede editar.
+
 La nota tiene su propia pestaña, aparte del informe técnico. No incluye los
 módulos del tema actual (los que declara su theme.yml y, con Warehouse, los
 módulos iqit), porque se renuevan con el tema; el informe técnico sí los muestra.

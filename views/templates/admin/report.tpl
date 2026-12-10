@@ -94,6 +94,7 @@
               <td><strong>{$module.display_name|escape:'htmlall':'UTF-8'}</strong><br><code>{$module.name|escape:'htmlall':'UTF-8'}</code>{if $module.author} · {$module.author|escape:'htmlall':'UTF-8'}{/if}
                 {if !$module.installed}<br><span class="bpc-tag">{l s='Not installed' mod='buhocps9check'}</span>{elseif !$module.active}<br><span class="bpc-tag">{l s='Disabled' mod='buhocps9check'}</span>{/if}
                 {if $module.theme_module}<span class="bpc-tag">{l s='Theme module' mod='buhocps9check'}</span>{/if}
+                {if $module.free_module}<span class="bpc-tag">{l s='Official free module' mod='buhocps9check'}</span>{/if}
               </td>
               <td>{$module.version|escape:'htmlall':'UTF-8'}</td>
               <td><span class="bpc-status bpc-status-{$module.status|escape:'htmlall':'UTF-8'}">{$module.status_label|escape:'htmlall':'UTF-8'}</span>{if $module.note}<small class="bpc-note">{$module.note|escape:'htmlall':'UTF-8'}</small>{/if}</td>
@@ -151,6 +152,11 @@
             <textarea class="form-control" id="bpc_text_{$text.key|escape:'htmlall':'UTF-8'}" name="bpc_text_{$text.key|escape:'htmlall':'UTF-8'}" rows="{if $text.multiline}5{else}2{/if}">{$text.value|escape:'htmlall':'UTF-8'}</textarea>
           </div>
         {/foreach}
+        <div class="form-group">
+          <label for="bpc_free_modules">{l s='Official free modules (technical name, one per line)' mod='buhocps9check'}{if $bpc.free_custom} <span class="bpc-tag">{l s='Edited' mod='buhocps9check'}</span>{/if}</label>
+          <textarea class="form-control" id="bpc_free_modules" name="bpc_free_modules" rows="6">{$bpc.free_modules|escape:'htmlall':'UTF-8'}</textarea>
+          <p class="bpc-muted">{l s='If one of these modules will not work or must be reviewed, it gets the note for official free modules and goes to its own list in the client note, instead of being asked from the client.' mod='buhocps9check'}</p>
+        </div>
         <div class="bpc-buttons">
           <button type="submit" name="submitBuhocps9checkTexts" value="1" class="btn btn-primary">{l s='Save texts' mod='buhocps9check'}</button>
           <button type="submit" name="submitBuhocps9checkTextsReset" value="1" class="btn btn-default">{l s='Restore default texts' mod='buhocps9check'}</button>

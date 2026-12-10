@@ -1,5 +1,11 @@
 # Historial de cambios
 
+## 1.6.0
+
+- Los módulos oficiales gratuitos (PayPal, Redsys, Stripe, Correos, Packlink y otros) que no funcionarán o hay que revisar llevan su propia anotación: «Módulo gratuito: revisaremos para obtenerlo y configurarlo para la actualización.»
+- En la nota para el cliente van en su propia lista, «Módulos oficiales gratuitos que revisaremos nosotros», en lugar de pedírselos al cliente. En el informe técnico llevan la etiqueta «Oficial gratuito».
+- La lista de módulos oficiales gratuitos se edita en la pestaña de la nota, con un nombre técnico por línea, y se puede restaurar la de por defecto.
+
 ## 1.5.1
 
 - Nuevo texto para los módulos del tema actual: no se usarán porque los sustituirán los módulos del tema Warehouse que se instalará. Si la tienda ya usa Warehouse, la nota dice que se actualizarán junto con él. Los dos textos son editables.

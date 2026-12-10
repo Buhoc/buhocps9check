@@ -192,6 +192,15 @@ ES = {
     'Client note: title of the module list': 'Nota para el cliente: título de la lista de módulos',
     'Client note: text after the module list': 'Nota para el cliente: texto después de la lista de módulos',
     'Technical report': 'Informe técnico',
+    'Note for official free modules (PayPal, Redsys…)': 'Anotación para los módulos oficiales gratuitos (PayPal, Redsys…)',
+    'Client note: title of the official free modules list': 'Nota para el cliente: título de la lista de módulos oficiales gratuitos',
+    'Free module: we will review it to obtain it and configure it for the update.':
+        'Módulo gratuito: revisaremos para obtenerlo y configurarlo para la actualización.',
+    'Official free modules that we will review': 'Módulos oficiales gratuitos que revisaremos nosotros',
+    'Official free module': 'Oficial gratuito',
+    'Official free modules (technical name, one per line)': 'Módulos oficiales gratuitos (nombre técnico, uno por línea)',
+    'If one of these modules will not work or must be reviewed, it gets the note for official free modules and goes to its own list in the client note, instead of being asked from the client.':
+        'Si uno de estos módulos no funcionará o hay que revisarlo, lleva la anotación de los módulos oficiales gratuitos y pasa a su propia lista en la nota, en lugar de pedírselo al cliente.',
     'Theme module': 'Módulo del tema',
     'Your browser did not allow copying. Select the note and copy it with Ctrl+C or Cmd+C.':
         'El navegador no ha permitido copiar. Selecciona la nota y cópiala con Ctrl+C o Cmd+C.',

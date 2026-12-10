@@ -43,16 +43,20 @@ class Buhocps9check extends Module
     const FALLBACK_VERSION = '9.2.1';
     // Textos editables desde el panel, por idioma. Vacío = texto por defecto.
     const TEXT_PREFIX = 'BUHOCPS9CHECK_TXT_';
-    const TEXTS = array('action_blocked', 'action_review', 'action_retired', 'action_disabled',
+    const FREE_KEY = 'BUHOCPS9CHECK_FREE_MODULES';
+    // Módulos oficiales gratuitos de pasarelas, transportistas y servicios: el proveedor publica la versión
+    // nueva sin coste. Se puede ampliar desde el panel.
+    const FREE_MODULES = 'paypal braintreeofficial ps_checkout stripe_official redsys bizum mollie amazonpay sequra aplazame alma scalapay paycomet adyenofficial monei klarnapayments klarnaofficial payplug hipay_enterprise ps_accounts ps_eventbus ps_mbo ps_facebook psxmarketingwithgoogle ps_metrics correosoficial packlink sendcloud mondialrelay colissimo boxtalconnect mailchimppro klaviyops doofinder smartsupp';
+    const TEXTS = array('action_blocked', 'action_review', 'action_retired', 'action_free', 'action_disabled',
         'note_intro', 'note_budget', 'note_work', 'note_theme_replace', 'note_theme_update', 'note_theme_modules', 'note_theme_modules_update',
-        'note_modules_title', 'note_modules_ok');
+        'note_modules_title', 'note_free_title', 'note_modules_ok');
     const RELEASES_URL = 'https://api.github.com/repos/PrestaShop/PrestaShop/releases?per_page=40';
 
     public function __construct()
     {
         $this->name = 'buhocps9check';
         $this->tab = 'administration';
-        $this->version = '1.5.1';
+        $this->version = '1.6.0';
         $this->author = 'Buhoc';
         $this->need_instance = 0;
         $this->bootstrap = true;
@@ -72,6 +76,7 @@ class Buhocps9check extends Module
     public function uninstall()
     {
         Configuration::deleteByName(self::LATEST_KEY);
+        Configuration::deleteByName(self::FREE_KEY);
         foreach (self::TEXTS as $key) {
             Configuration::deleteByName(self::TEXT_PREFIX . strtoupper($key));
         }
@@ -137,6 +142,8 @@ class Buhocps9check extends Module
             'texts' => $this->editableTexts(),
             'tab' => Tools::getValue('bpc_tab') === 'note' ? 'note' : 'report',
             'texts_saved' => $saved,
+            'free_modules' => implode("\n", array_keys($this->freeModules())),
+            'free_custom' => trim((string) Configuration::get(self::FREE_KEY)) !== '',
             'lang_name' => $this->context->language->name,
             'guide_url' => self::GUIDE_URL,
             'partner_url' => self::PARTNER_URL,
@@ -197,6 +204,7 @@ class Buhocps9check extends Module
 
         $modules = $scanner->scanModules($this->name);
         $themeModules = $this->themeModules($theme);
+        $freeModules = $this->freeModules();
         $vars = array('{current}' => _PS_VERSION_, '{latest}' => $this->latestPrestaShopVersion(), '{theme}' => $theme['name']);
         $counts = array('blocked' => 0, 'review' => 0, 'retired' => 0, 'probable' => 0, 'ready' => 0, 'native' => 0);
         foreach ($modules as &$module) {
@@ -207,7 +215,11 @@ class Buhocps9check extends Module
             $module['status_label'] = $messages['status_' . $module['status']];
             $module['theme_module'] = isset($themeModules['names'][strtolower($module['name'])])
                 || ($themeModules['warehouse'] && strpos(strtolower($module['name']), 'iqit') === 0);
-            $module['note'] = isset($messages['action_' . $module['status']]) ? strtr($messages['action_' . $module['status']], $vars) : '';
+            // Los oficiales gratuitos los consigue la agencia: no se piden al cliente.
+            $module['free_module'] = isset($freeModules[strtolower($module['name'])])
+                && in_array($module['status'], array('blocked', 'review'), true);
+            $action = $module['free_module'] ? 'action_free' : 'action_' . $module['status'];
+            $module['note'] = isset($messages[$action]) ? strtr($messages[$action], $vars) : '';
             if ($module['installed'] && isset($counts[$module['status']])) {
                 $counts[$module['status']]++;
             }
@@ -268,6 +280,7 @@ class Buhocps9check extends Module
             'action_blocked' => $this->l('Note for modules that will not work'),
             'action_review' => $this->l('Note for modules to review'),
             'action_retired' => $this->l('Note for native modules not included in PrestaShop 9'),
+            'action_free' => $this->l('Note for official free modules (PayPal, Redsys…)'),
             'action_disabled' => $this->l('Text added to disabled modules'),
             'note_intro' => $this->l('Client note: introduction'),
             'note_budget' => $this->l('Client note: budget line'),
@@ -277,6 +290,7 @@ class Buhocps9check extends Module
             'note_theme_modules' => $this->l('Client note: modules of the current theme'),
             'note_theme_modules_update' => $this->l('Client note: modules of the theme when it is already Warehouse'),
             'note_modules_title' => $this->l('Client note: title of the module list'),
+            'note_free_title' => $this->l('Client note: title of the official free modules list'),
             'note_modules_ok' => $this->l('Client note: text after the module list'),
         );
         $texts = array();
@@ -311,6 +325,27 @@ class Buhocps9check extends Module
             $values[$idLang] = $value === trim($defaults[$key]) ? '' : strip_tags($value);
             Configuration::updateValue($name, $values);
         }
+
+        $free = $reset ? array() : preg_split('/[\s,;]+/', strtolower((string) Tools::getValue('bpc_free_modules')), -1, PREG_SPLIT_NO_EMPTY);
+        $free = array_values(array_unique(array_filter($free, function ($name) {
+            return (bool) preg_match('/^[a-z0-9_-]+$/', $name);
+        })));
+        $default = preg_split('/\s+/', self::FREE_MODULES);
+        sort($free);
+        sort($default);
+        Configuration::updateValue(self::FREE_KEY, $free === $default ? '' : implode(' ', $free));
+    }
+
+    /**
+     * Módulos oficiales gratuitos: la lista guardada en el panel o la de por defecto.
+     *
+     * @return array Nombres técnicos como claves
+     */
+    private function freeModules()
+    {
+        $list = trim((string) Configuration::get(self::FREE_KEY));
+
+        return array_fill_keys(preg_split('/\s+/', $list !== '' ? $list : self::FREE_MODULES), true);
     }
 
     /**
@@ -372,6 +407,7 @@ class Buhocps9check extends Module
             'action_blocked' => $this->l('You must provide us with an update compatible with PrestaShop 9. If there is none, you can ask us for an alternative module to buy instead.'),
             'action_review' => $this->l('You must provide us with an update compatible with PrestaShop 9. If there is none, you can ask us for an alternative module to buy instead.'),
             'action_retired' => $this->l('PrestaShop 9 no longer includes it. If you use it, look for an alternative module.'),
+            'action_free' => $this->l('Free module: we will review it to obtain it and configure it for the update.'),
             'action_disabled' => $this->l('It is disabled in the current shop: if it is no longer used, it does not need to be migrated.'),
             // Nota para el cliente
             'note_title_small' => $this->l('PrestaShop update'),
@@ -392,6 +428,7 @@ class Buhocps9check extends Module
             'note_theme_replace' => $this->l('Your shop uses the theme «{theme}». We will install the latest version of the Warehouse theme to replace it, adapting it to the current style of your shop.'),
             'note_theme_update' => $this->l('Your shop already uses the Warehouse theme. We will update it to its latest version compatible with PrestaShop {latest}.'),
             'note_modules_title' => $this->l('Modules the client must provide us'),
+            'note_free_title' => $this->l('Official free modules that we will review'),
             'note_theme_modules' => $this->l('The {count} modules of the current theme will not be used because they will be replaced by the modules of the Warehouse theme we will install, so they are not in the module list.'),
             'note_theme_modules_update' => $this->l('The {count} modules of the Warehouse theme will be updated together with it, so they are not in the module list.'),
             'note_modules_none' => $this->l('No installed module has known problems with PrestaShop 9.'),
@@ -596,6 +633,7 @@ class Buhocps9check extends Module
         $html .= '</ul>';
 
         $rows = '';
+        $freeRows = '';
         $ok = 0;
         $themeCount = 0;
         foreach ($report['modules'] as $module) {
@@ -615,25 +653,35 @@ class Buhocps9check extends Module
             }
             $color = $colors[$module['status']];
             $note = $module['note'] . ($module['active'] ? '' : ' ' . $fill($messages['action_disabled']));
-            $rows .= '<tr><td style="' . $td . '"><strong>' . $e($module['display_name']) . '</strong><br><span style="color:#6b7a90;font-size:12px;">' . $e($module['name']) . '</span></td>'
+            $row = '<tr><td style="' . $td . '"><strong>' . $e($module['display_name']) . '</strong><br><span style="color:#6b7a90;font-size:12px;">' . $e($module['name']) . '</span></td>'
                 . '<td style="' . $td . '">' . $e($module['version']) . '</td>'
                 . '<td style="' . $td . '"><span style="display:inline-block;background:' . $color[0] . ';color:' . $color[1] . ';font-weight:bold;font-size:12px;padding:2px 10px;border-radius:12px;white-space:nowrap;">' . $e($module['status_label']) . '</span></td>'
                 . '<td style="' . $td . 'font-size:13px;">' . $e($note) . '</td></tr>';
+            if (!empty($module['free_module'])) {
+                $freeRows .= $row;
+            } else {
+                $rows .= $row;
+            }
         }
+        $table = function ($rows) use ($e, $th, $messages) {
+            return '<table cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;font-size:14px;">'
+                . '<tr><th style="' . $th . 'width:30%;">' . $e($messages['xlsx_module']) . '</th><th style="' . $th . 'width:10%;">' . $e($messages['xlsx_version']) . '</th>'
+                . '<th style="' . $th . 'width:16%;">' . $e($messages['xlsx_result']) . '</th><th style="' . $th . '">' . $e($messages['xlsx_note']) . '</th></tr>'
+                . $rows . '</table>';
+        };
         $html .= $h2 . $e($messages['note_theme_title']) . '</h3><p style="margin:0;">'
             . nl2br($e($fill($warehouse ? $messages['note_theme_update'] : $messages['note_theme_replace']))) . '</p>';
         if ($themeCount > 0) {
             $html .= '<p style="margin:8px 0 0;">' . nl2br($e(strtr($fill($warehouse ? $messages['note_theme_modules_update'] : $messages['note_theme_modules']), array('{count}' => $themeCount)))) . '</p>';
         }
 
-        $html .= $h2 . $e($fill($messages['note_modules_title'])) . '</h3>';
-        if ($rows === '') {
-            $html .= '<p style="margin:0;">' . $e($messages['note_modules_none']) . '</p>';
-        } else {
-            $html .= '<table cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;font-size:14px;">'
-                . '<tr><th style="' . $th . 'width:30%;">' . $e($messages['xlsx_module']) . '</th><th style="' . $th . 'width:10%;">' . $e($messages['xlsx_version']) . '</th>'
-                . '<th style="' . $th . 'width:16%;">' . $e($messages['xlsx_result']) . '</th><th style="' . $th . '">' . $e($messages['xlsx_note']) . '</th></tr>'
-                . $rows . '</table>';
+        if ($rows !== '') {
+            $html .= $h2 . $e($fill($messages['note_modules_title'])) . '</h3>' . $table($rows);
+        } elseif ($freeRows === '') {
+            $html .= $h2 . $e($fill($messages['note_modules_title'])) . '</h3><p style="margin:0;">' . $e($messages['note_modules_none']) . '</p>';
+        }
+        if ($freeRows !== '') {
+            $html .= $h2 . $e($fill($messages['note_free_title'])) . '</h3>' . $table($freeRows);
         }
         if ($ok > 0) {
             $html .= '<p style="margin:10px 0 0;color:#6b7a90;font-size:13px;">' . nl2br($e(strtr($fill($messages['note_modules_ok']), array('{count}' => $ok)))) . '</p>';
