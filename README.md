@@ -107,6 +107,14 @@ copia de la tienda antes de migrar.
 - Para usarlo desde Claude: PrestaShop 8.2 o superior, PHP 8.1 y el módulo
   PrestaShop MCP Server.
 
+## Aviso de instalación
+
+Al instalar o actualizar, el módulo envía a buhoc.com el dominio de la tienda,
+su nombre y las versiones del módulo, de PrestaShop y de PHP. Así sabemos
+cuántas tiendas lo usan. No envía datos de productos, clientes ni pedidos.
+Espera como mucho 3 segundos y, si no hay conexión, la instalación sigue
+igual. El código está en `sendInstallNotice()`.
+
 ## Instalación
 
 1. Descarga `buhocps9check-x.y.z.zip` desde
@@ -125,6 +133,8 @@ Inglés y español incluidos.
 ---
 
 ## English
+
+Install notice: on install and upgrade the module sends buhoc.com the shop domain and name and the module, PrestaShop and PHP versions, so we know how many shops use it. No product, customer or order data is sent.
 
 **Buhoc PrestaShop 9 Compatibility Checker** is a free module you install on
 your **current** shop (PrestaShop **1.6, 1.7, 8 or 9**) to find out what will

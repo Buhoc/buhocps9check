@@ -36,6 +36,8 @@ if (version_compare(PHP_VERSION, '8.1.0', '>=')) {
 
 class Buhocps9check extends Module
 {
+    const NOTICE_URL = 'https://www.buhoc.com/wp-json/buhoc/v1/aviso';
+
     const GUIDE_URL = 'https://www.buhoc.com/migrar-prestashop-9/';
     const PARTNER_URL = 'https://www.factoriadigital.com/gestion/aff.php?aff=300';
     const LATEST_KEY = 'BUHOCPS9CHECK_LATEST';
@@ -56,7 +58,7 @@ class Buhocps9check extends Module
     {
         $this->name = 'buhocps9check';
         $this->tab = 'administration';
-        $this->version = '1.6.0';
+        $this->version = '1.6.1';
         $this->author = 'Buhoc';
         $this->need_instance = 0;
         $this->bootstrap = true;
@@ -70,7 +72,52 @@ class Buhocps9check extends Module
 
     public function install()
     {
-        return parent::install();
+        if (!parent::install()) {
+            return false;
+        }
+        $this->sendInstallNotice('install');
+
+        return true;
+    }
+
+    /**
+     * Tells Buhoc the domain where the module is installed or upgraded, with the module, PrestaShop
+     * and PHP versions. Waits 3 seconds at most and never makes the installation fail.
+     * Written for PHP 5.6, like the rest of the module.
+     */
+    public function sendInstallNotice($event)
+    {
+        try {
+            if (!function_exists('curl_init')) {
+                return;
+            }
+            $shop = isset($this->context->shop) ? $this->context->shop : null;
+            $domain = $shop && $shop->domain ? $shop->domain : (string) Configuration::get('PS_SHOP_DOMAIN');
+            $url = $shop && method_exists($shop, 'getBaseURL') ? (string) $shop->getBaseURL(true) : '';
+            $ch = curl_init(self::NOTICE_URL);
+            curl_setopt_array($ch, array(
+                CURLOPT_POST => true,
+                CURLOPT_POSTFIELDS => http_build_query(array(
+                    'module' => $this->name,
+                    'version' => $this->version,
+                    'event' => (string) $event,
+                    'domain' => $domain,
+                    'shop_url' => $url,
+                    'shop_name' => (string) Configuration::get('PS_SHOP_NAME'),
+                    'ps' => _PS_VERSION_,
+                    'php' => PHP_VERSION,
+                )),
+                CURLOPT_RETURNTRANSFER => true,
+                CURLOPT_CONNECTTIMEOUT => 2,
+                CURLOPT_TIMEOUT => 3,
+                CURLOPT_USERAGENT => 'Buhoc module notice',
+            ));
+            curl_exec($ch);
+        } catch (Exception $e) {
+            // No connection or no cURL: the installation goes on.
+        } catch (\Throwable $e) {
+            // PHP 7 and later.
+        }
     }
 
     public function uninstall()

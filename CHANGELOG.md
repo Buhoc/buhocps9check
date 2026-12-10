@@ -1,5 +1,9 @@
 # Historial de cambios
 
+## 1.6.1
+
+- Al instalar o actualizar, el módulo avisa a Buhoc del dominio de la tienda, su nombre y las versiones del módulo, PrestaShop y PHP, para saber cuántas tiendas lo usan. Espera 3 segundos como mucho y nunca hace fallar la instalación. No envía datos de productos, clientes ni pedidos.
+
 ## 1.6.0
 
 - Los módulos oficiales gratuitos (PayPal, Redsys, Stripe, Correos, Packlink y otros) que no funcionarán o hay que revisar llevan su propia anotación: «Módulo gratuito: revisaremos para obtenerlo y configurarlo para la actualización.»
