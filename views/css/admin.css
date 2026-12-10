@@ -106,3 +106,4 @@
 .bpc .bpc-texts summary h2 { display: inline-block; margin: 0; }
 .bpc .bpc-texts .form-group { margin-bottom: 14px; }
 .bpc .bpc-texts label { font-weight: 600; }
+.bpc .bpc-recommend { margin: 10px 0 0; padding: 10px 14px; border-left: 4px solid #2466a8; background: #eef5ff; border-radius: 0 8px 8px 0; }

@@ -115,8 +115,9 @@ ES = {
     'Ready to migrate?': '¿Listo para migrar?',
     'Our guide explains step by step how to move to PrestaShop 9 without losing products, customers or orders, and what to do with each problem in this report.':
         'Nuestra guía explica paso a paso cómo pasar a PrestaShop 9 sin perder productos, clientes ni pedidos, y qué hacer con cada problema de este informe.',
-    'Factoría Digital is a hosting provider specialised in PrestaShop that also handles migrations. Buhoc is an affiliate: if you sign up through this link we get a commission, at no extra cost to you.':
-        'Factoría Digital es un hosting especializado en PrestaShop que también hace migraciones. Buhoc es afiliado: si contratas desde este enlace recibimos una comisión, sin coste extra para ti.',
+    'We recommend Factoría Digital.': 'Recomendamos Factoría Digital.',
+    'Hosting specialised in PrestaShop, with servers in Spain optimised for PrestaShop and automatic backups. It is the team we trust to migrate shops to PrestaShop 9.':
+        'Hosting especializado en PrestaShop, con servidores en España optimizados para PrestaShop y copias de seguridad automáticas. Es el equipo en el que confiamos para migrar tiendas a PrestaShop 9.',
     'Read the migration guide': 'Leer la guía de migración',
     'Factoría Digital (affiliate link)': 'Factoría Digital (enlace de afiliado)',
     'Developed by': 'Desarrollado por',

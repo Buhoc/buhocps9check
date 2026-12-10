@@ -1,5 +1,9 @@
 # Historial de cambios
 
+## 1.4.1
+
+- Nuevo texto de recomendación de Factoría Digital en «¿Listo para migrar?». El enlace de afiliado sigue en su botón.
+
 ## 1.4.0
 
 - Los textos de las anotaciones y de la nota para el cliente se editan desde el panel, en «Textos de las anotaciones y de la nota para el cliente». Se guardan por idioma y se pueden restaurar los de por defecto.

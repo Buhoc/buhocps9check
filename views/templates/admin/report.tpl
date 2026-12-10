@@ -154,7 +154,7 @@
     <div>
       <h2>{l s='Ready to migrate?' mod='buhocps9check'}</h2>
       <p>{l s='Our guide explains step by step how to move to PrestaShop 9 without losing products, customers or orders, and what to do with each problem in this report.' mod='buhocps9check'}</p>
-      <p class="bpc-muted">{l s='Factoría Digital is a hosting provider specialised in PrestaShop that also handles migrations. Buhoc is an affiliate: if you sign up through this link we get a commission, at no extra cost to you.' mod='buhocps9check'}</p>
+      <p class="bpc-recommend"><strong>{l s='We recommend Factoría Digital.' mod='buhocps9check'}</strong> {l s='Hosting specialised in PrestaShop, with servers in Spain optimised for PrestaShop and automatic backups. It is the team we trust to migrate shops to PrestaShop 9.' mod='buhocps9check'}</p>
     </div>
     <div class="bpc-buttons">
       <a class="btn btn-primary" href="{$bpc.guide_url|escape:'htmlall':'UTF-8'}" target="_blank" rel="noopener">{l s='Read the migration guide' mod='buhocps9check'}</a>
