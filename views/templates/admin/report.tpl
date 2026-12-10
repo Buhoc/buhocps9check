@@ -131,6 +131,25 @@
     </div>
   {/if}
 
+  <form method="post" action="{$bpc.action|escape:'htmlall':'UTF-8'}" class="bpc-card bpc-texts">
+    <details{if $bpc.texts_saved} open{/if}>
+      <summary><h2>{l s='Notes and client note texts' mod='buhocps9check'}</h2></summary>
+      {if $bpc.texts_saved}<p class="alert alert-success">{$bpc.texts_saved|escape:'htmlall':'UTF-8'}</p>{/if}
+      <p>{l s='Write them as you talk to your clients. They are saved for the language %s; leave a text as it is to keep the default one.' sprintf=[$bpc.lang_name] mod='buhocps9check'}</p>
+      <p class="bpc-muted">{l s='You can use {current} for the installed PrestaShop version, {latest} for the latest version available and {theme} for the current theme.' mod='buhocps9check'}</p>
+      {foreach $bpc.texts as $text}
+        <div class="form-group">
+          <label for="bpc_text_{$text.key|escape:'htmlall':'UTF-8'}">{$text.label|escape:'htmlall':'UTF-8'}{if $text.custom} <span class="bpc-tag">{l s='Edited' mod='buhocps9check'}</span>{/if}</label>
+          <textarea class="form-control" id="bpc_text_{$text.key|escape:'htmlall':'UTF-8'}" name="bpc_text_{$text.key|escape:'htmlall':'UTF-8'}" rows="{if $text.multiline}5{else}2{/if}">{$text.value|escape:'htmlall':'UTF-8'}</textarea>
+        </div>
+      {/foreach}
+      <div class="bpc-buttons">
+        <button type="submit" name="submitBuhocps9checkTexts" value="1" class="btn btn-primary">{l s='Save texts' mod='buhocps9check'}</button>
+        <button type="submit" name="submitBuhocps9checkTextsReset" value="1" class="btn btn-default">{l s='Restore default texts' mod='buhocps9check'}</button>
+      </div>
+    </details>
+  </form>
+
   <div class="bpc-card bpc-cta">
     <div>
       <h2>{l s='Ready to migrate?' mod='buhocps9check'}</h2>

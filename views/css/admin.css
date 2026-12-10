@@ -102,3 +102,7 @@
 .bpc .bpc-clientnote .bpc-buttons { margin: 10px 0 16px; }
 .bpc .bpc-note-preview { border: 1px dashed #b8c9de; border-radius: 10px; padding: 16px; background: #fff; overflow-x: auto; }
 .bpc .bpc-note-code { width: 100%; margin-top: 8px; font-family: Menlo, Consolas, monospace; font-size: 12px; }
+.bpc .bpc-texts summary { cursor: pointer; }
+.bpc .bpc-texts summary h2 { display: inline-block; margin: 0; }
+.bpc .bpc-texts .form-group { margin-bottom: 14px; }
+.bpc .bpc-texts label { font-weight: 600; }

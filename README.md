@@ -50,6 +50,10 @@ para completar, la forma de trabajo (entorno de desarrollo, un mes aproximado,
 paso a producción tras las pruebas con una hora de parada), el tema y los
 módulos con problemas. Se copia con formato, como código HTML o se descarga.
 
+Los textos de las anotaciones y de la nota se editan en el panel, por idioma,
+para escribirlos como habla cada agencia o tienda con sus clientes. Admiten
+`{current}`, `{latest}` y `{theme}`, y se pueden restaurar los de por defecto.
+
 El informe también se descarga de dos formas:
 
 - **Excel con los módulos con problemas:** módulo, versión, resultado y
@@ -128,7 +132,7 @@ break when you move to PrestaShop 9. It is read-only.
 - **Server:** PHP version, required extensions, memory limit, multistore and
   data volume.
 - File and line for every finding, with a recommendation for modules that will break.
-- A styled HTML note for the client (email or helpdesk ticket) with installed and latest PrestaShop version, budget line, way of working, theme and modules with problems.
+- A styled HTML note for the client (email or helpdesk ticket) with installed and latest PrestaShop version, budget line, way of working, theme and modules with problems. All notes and texts are editable per language.
 - Excel export of the modules with problems (module, version, result, note) to share with your client, plus a full CSV with one row per module.
 - **Ask Claude:** on PrestaShop 8.2+ with PHP 8.1 it works with the official
   PrestaShop MCP Server module (included with PrestaShop 9.2). It

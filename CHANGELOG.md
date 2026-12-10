@@ -1,5 +1,12 @@
 # Historial de cambios
 
+## 1.4.0
+
+- Los textos de las anotaciones y de la nota para el cliente se editan desde el panel, en «Textos de las anotaciones y de la nota para el cliente». Se guardan por idioma y se pueden restaurar los de por defecto.
+- Los textos admiten `{current}` (versión instalada), `{latest}` (última versión de PrestaShop) y `{theme}` (tema actual).
+- La forma de trabajo se escribe con un punto por línea, y la línea de presupuesto completa es editable.
+- Al desinstalar se borran los textos guardados.
+
 ## 1.3.0
 
 - Nueva «Nota para el cliente» en HTML con estilos, para pegarla en un email o en una nota de ticket de SupportPal. Incluye la versión de PrestaShop instalada y la propuesta, una línea de presupuesto para completar, la forma de trabajo, el tema y los módulos con problemas. Se puede copiar con formato, copiar el código HTML o descargarla.

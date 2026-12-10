@@ -137,9 +137,9 @@ ES = {
     'PrestaShop %s (latest version available)': 'PrestaShop %s (última versión disponible)',
     'Current theme': 'Tema actual',
     'Analysis date': 'Fecha del análisis',
-    'We have analysed your shop, which runs PrestaShop %1$s. We propose updating it to PrestaShop %2$s, the latest version available. Below you will find how we work and the modules that need attention.':
-        'Hemos analizado su tienda, que funciona con PrestaShop %1$s. Le proponemos actualizarla a PrestaShop %2$s, la última versión disponible. A continuación le explicamos cómo trabajamos y qué módulos necesitan atención.',
-    'The budget for the update is:': 'El presupuesto de la actualización es de:',
+    'We have analysed your shop, which runs PrestaShop {current}. We propose updating it to PrestaShop {latest}, the latest version available. Below you will find how we work and the modules that need attention.':
+        'Hemos analizado su tienda, que funciona con PrestaShop {current}. Le proponemos actualizarla a PrestaShop {latest}, la última versión disponible. A continuación le explicamos cómo trabajamos y qué módulos necesitan atención.',
+    'The budget for the update is: ________ €': 'El presupuesto de la actualización es de: ________ €',
     'How we work': 'Forma de trabajo',
     'We work in a development environment, a separate copy of the shop, so the current shop is not affected or interrupted and keeps selling as usual.':
         'Trabajamos en un entorno de desarrollo, una copia aparte de la tienda, para no perjudicar ni obstaculizar el funcionamiento de la tienda actual, que sigue vendiendo con normalidad.',
@@ -150,10 +150,10 @@ ES = {
     'On the day of the switch, the shop in production is stopped for about one hour to copy the latest data (orders, customers, stock, etc.) and move to production.':
         'El día del cambio, la tienda en producción queda parada durante una hora aproximadamente para copiar los últimos datos (pedidos, clientes, stock, etc.) y pasar a producción.',
     'Theme': 'Tema',
-    'Your shop uses the theme «%s». We will install the latest version of the Warehouse theme to replace it, adapting it to the current style of your shop.':
-        'Su tienda usa el tema «%s». Instalaremos la última versión del tema Warehouse para sustituirlo, adaptándolo al estilo actual de la tienda.',
-    'Your shop already uses the Warehouse theme. We will update it to its latest version compatible with PrestaShop %s.':
-        'Su tienda ya usa el tema Warehouse. Lo actualizaremos a su última versión compatible con PrestaShop %s.',
+    'Your shop uses the theme «{theme}». We will install the latest version of the Warehouse theme to replace it, adapting it to the current style of your shop.':
+        'Su tienda usa el tema «{theme}». Instalaremos la última versión del tema Warehouse para sustituirlo, adaptándolo al estilo actual de la tienda.',
+    'Your shop already uses the Warehouse theme. We will update it to its latest version compatible with PrestaShop {latest}.':
+        'Su tienda ya usa el tema Warehouse. Lo actualizaremos a su última versión compatible con PrestaShop {latest}.',
     'Modules that need attention': 'Módulos que necesitan atención',
     'No installed module has known problems with PrestaShop 9.': 'Ningún módulo instalado tiene problemas conocidos con PrestaShop 9.',
     'The other %d installed modules have no known problems. They will also be tested in the development environment.':
@@ -166,6 +166,25 @@ ES = {
     'Copy HTML code': 'Copiar código HTML',
     'Download HTML': 'Descargar HTML',
     'HTML code': 'Código HTML',
+    'Note for modules that will not work': 'Anotación para los módulos que no funcionarán',
+    'Note for modules to review': 'Anotación para los módulos a revisar',
+    'Note for native modules not included in PrestaShop 9': 'Anotación para los módulos nativos que PrestaShop 9 no incluye',
+    'Text added to disabled modules': 'Texto que se añade a los módulos desactivados',
+    'Client note: introduction': 'Nota para el cliente: introducción',
+    'Client note: budget line': 'Nota para el cliente: línea de presupuesto',
+    'Client note: how we work (one point per line)': 'Nota para el cliente: forma de trabajo (un punto por línea)',
+    'Client note: theme is not Warehouse': 'Nota para el cliente: el tema no es Warehouse',
+    'Client note: theme is already Warehouse': 'Nota para el cliente: el tema ya es Warehouse',
+    'Default texts restored.': 'Se han restaurado los textos por defecto.',
+    'Texts saved.': 'Textos guardados.',
+    'Notes and client note texts': 'Textos de las anotaciones y de la nota para el cliente',
+    'Write them as you talk to your clients. They are saved for the language %s; leave a text as it is to keep the default one.':
+        'Escríbelos como hablas con tus clientes. Se guardan para el idioma %s; deja un texto como está para mantener el de por defecto.',
+    'You can use {current} for the installed PrestaShop version, {latest} for the latest version available and {theme} for the current theme.':
+        'Puedes usar {current} para la versión de PrestaShop instalada, {latest} para la última versión disponible y {theme} para el tema actual.',
+    'Edited': 'Editado',
+    'Save texts': 'Guardar textos',
+    'Restore default texts': 'Restaurar textos por defecto',
     'PrestaShop 9 no longer includes it. If you use it, look for an alternative module.':
         'PrestaShop 9 ya no lo incluye. Si se usa, buscar un módulo alternativo.',
     'It is disabled in the current shop: if it is no longer used, it does not need to be migrated.':

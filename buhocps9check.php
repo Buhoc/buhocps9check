@@ -41,13 +41,17 @@ class Buhocps9check extends Module
     const LATEST_KEY = 'BUHOCPS9CHECK_LATEST';
     // Versión usada si no se puede consultar GitHub: la de los datos del análisis.
     const FALLBACK_VERSION = '9.2.1';
+    // Textos editables desde el panel, por idioma. Vacío = texto por defecto.
+    const TEXT_PREFIX = 'BUHOCPS9CHECK_TXT_';
+    const TEXTS = array('action_blocked', 'action_review', 'action_retired', 'action_disabled',
+        'note_intro', 'note_budget', 'note_work', 'note_theme_replace', 'note_theme_update');
     const RELEASES_URL = 'https://api.github.com/repos/PrestaShop/PrestaShop/releases?per_page=40';
 
     public function __construct()
     {
         $this->name = 'buhocps9check';
         $this->tab = 'administration';
-        $this->version = '1.3.0';
+        $this->version = '1.4.0';
         $this->author = 'Buhoc';
         $this->need_instance = 0;
         $this->bootstrap = true;
@@ -67,6 +71,9 @@ class Buhocps9check extends Module
     public function uninstall()
     {
         Configuration::deleteByName(self::LATEST_KEY);
+        foreach (self::TEXTS as $key) {
+            Configuration::deleteByName(self::TEXT_PREFIX . strtoupper($key));
+        }
 
         return parent::uninstall();
     }
@@ -84,6 +91,18 @@ class Buhocps9check extends Module
 
     public function getContent()
     {
+        if (Tools::isSubmit('submitBuhocps9checkTexts') || Tools::isSubmit('submitBuhocps9checkTextsReset')) {
+            $reset = Tools::isSubmit('submitBuhocps9checkTextsReset');
+            $this->saveTexts($reset);
+            // Recarga la página: PrestaShop no refresca en la misma petición los valores por idioma guardados.
+            Tools::redirectAdmin($this->configureUrl() . '&bpc_texts=' . ($reset ? 'reset' : 'saved'));
+        }
+        $saved = '';
+        if (Tools::getValue('bpc_texts') === 'saved') {
+            $saved = $this->l('Texts saved.');
+        } elseif (Tools::getValue('bpc_texts') === 'reset') {
+            $saved = $this->l('Default texts restored.');
+        }
         $scan = Tools::isSubmit('submitBuhocps9checkScan') || Tools::isSubmit('submitBuhocps9checkCsv')
             || Tools::isSubmit('submitBuhocps9checkXlsx') || Tools::isSubmit('submitBuhocps9checkHtml');
         $report = null;
@@ -112,6 +131,9 @@ class Buhocps9check extends Module
             'action' => $this->configureUrl(),
             'report' => $report,
             'client_note' => $report ? $this->clientNoteHtml($report) : '',
+            'texts' => $this->editableTexts(),
+            'texts_saved' => $saved,
+            'lang_name' => $this->context->language->name,
             'guide_url' => self::GUIDE_URL,
             'partner_url' => self::PARTNER_URL,
             'ps_version' => _PS_VERSION_,
@@ -170,6 +192,7 @@ class Buhocps9check extends Module
         unset($override);
 
         $modules = $scanner->scanModules($this->name);
+        $vars = array('{current}' => _PS_VERSION_, '{latest}' => $this->latestPrestaShopVersion(), '{theme}' => $theme['name']);
         $counts = array('blocked' => 0, 'review' => 0, 'retired' => 0, 'probable' => 0, 'ready' => 0, 'native' => 0);
         foreach ($modules as &$module) {
             foreach ($module['issues'] as &$issue) {
@@ -177,7 +200,7 @@ class Buhocps9check extends Module
             }
             unset($issue);
             $module['status_label'] = $messages['status_' . $module['status']];
-            $module['note'] = isset($messages['action_' . $module['status']]) ? $messages['action_' . $module['status']] : '';
+            $module['note'] = isset($messages['action_' . $module['status']]) ? strtr($messages['action_' . $module['status']], $vars) : '';
             if ($module['installed'] && isset($counts[$module['status']])) {
                 $counts[$module['status']]++;
             }
@@ -202,6 +225,7 @@ class Buhocps9check extends Module
             'ok_modules' => $counts['probable'] + $counts['ready'] + $counts['native'],
             'legacy16' => BuhocPs9Scanner::isLegacy16(),
             'source' => $data['source'],
+            'vars' => $vars,
         );
     }
 
@@ -212,7 +236,80 @@ class Buhocps9check extends Module
      */
     private function messages()
     {
-        return array(
+        $messages = $this->defaultMessages();
+        $idLang = (int) $this->context->language->id;
+        foreach (self::TEXTS as $key) {
+            $custom = (string) Configuration::get(self::TEXT_PREFIX . strtoupper($key), $idLang);
+            if (trim($custom) !== '') {
+                $messages[$key] = $custom;
+            }
+        }
+
+        return $messages;
+    }
+
+    /**
+     * Textos editables con su valor actual para el idioma del empleado.
+     *
+     * @return array
+     */
+    private function editableTexts()
+    {
+        $defaults = $this->defaultMessages();
+        $current = $this->messages();
+        $labels = array(
+            'action_blocked' => $this->l('Note for modules that will not work'),
+            'action_review' => $this->l('Note for modules to review'),
+            'action_retired' => $this->l('Note for native modules not included in PrestaShop 9'),
+            'action_disabled' => $this->l('Text added to disabled modules'),
+            'note_intro' => $this->l('Client note: introduction'),
+            'note_budget' => $this->l('Client note: budget line'),
+            'note_work' => $this->l('Client note: how we work (one point per line)'),
+            'note_theme_replace' => $this->l('Client note: theme is not Warehouse'),
+            'note_theme_update' => $this->l('Client note: theme is already Warehouse'),
+        );
+        $texts = array();
+        foreach (self::TEXTS as $key) {
+            $texts[] = array(
+                'key' => $key,
+                'label' => $labels[$key],
+                'value' => $current[$key],
+                'custom' => $current[$key] !== $defaults[$key],
+                'multiline' => $key === 'note_work',
+            );
+        }
+
+        return $texts;
+    }
+
+    /**
+     * Guarda los textos del idioma del empleado. Un texto igual al de por defecto se guarda vacío,
+     * para que siga las traducciones del módulo.
+     */
+    private function saveTexts($reset)
+    {
+        $defaults = $this->defaultMessages();
+        $idLang = (int) $this->context->language->id;
+        foreach (self::TEXTS as $key) {
+            $name = self::TEXT_PREFIX . strtoupper($key);
+            $values = array();
+            foreach (Language::getLanguages(false) as $lang) {
+                $values[(int) $lang['id_lang']] = (string) Configuration::get($name, (int) $lang['id_lang']);
+            }
+            $value = $reset ? '' : trim(str_replace("\r\n", "\n", (string) Tools::getValue('bpc_text_' . $key)));
+            $values[$idLang] = $value === trim($defaults[$key]) ? '' : strip_tags($value);
+            Configuration::updateValue($name, $values);
+        }
+    }
+
+    /**
+     * Textos del informe por defecto. Se traducen aquí, en el archivo principal, para que PrestaShop los encuentre.
+     *
+     * @return array
+     */
+    private function defaultMessages()
+    {
+        $messages = array(
             // Servidor
             'env_ps_version' => $this->l('PrestaShop version'),
             'env_php' => $this->l('PHP version of this server'),
@@ -273,16 +370,16 @@ class Buhocps9check extends Module
             'note_target_value' => $this->l('PrestaShop %s (latest version available)'),
             'note_theme' => $this->l('Current theme'),
             'note_date' => $this->l('Analysis date'),
-            'note_intro' => $this->l('We have analysed your shop, which runs PrestaShop %1$s. We propose updating it to PrestaShop %2$s, the latest version available. Below you will find how we work and the modules that need attention.'),
-            'note_budget' => $this->l('The budget for the update is:'),
+            'note_intro' => $this->l('We have analysed your shop, which runs PrestaShop {current}. We propose updating it to PrestaShop {latest}, the latest version available. Below you will find how we work and the modules that need attention.'),
+            'note_budget' => $this->l('The budget for the update is: ________ €'),
             'note_work_title' => $this->l('How we work'),
             'note_work_dev' => $this->l('We work in a development environment, a separate copy of the shop, so the current shop is not affected or interrupted and keeps selling as usual.'),
             'note_work_time' => $this->l('The work takes about one month from the acceptance of the budget.'),
             'note_work_tests' => $this->l('The move to production is done once all the necessary tests have been carried out.'),
             'note_work_switch' => $this->l('On the day of the switch, the shop in production is stopped for about one hour to copy the latest data (orders, customers, stock, etc.) and move to production.'),
             'note_theme_title' => $this->l('Theme'),
-            'note_theme_replace' => $this->l('Your shop uses the theme «%s». We will install the latest version of the Warehouse theme to replace it, adapting it to the current style of your shop.'),
-            'note_theme_update' => $this->l('Your shop already uses the Warehouse theme. We will update it to its latest version compatible with PrestaShop %s.'),
+            'note_theme_replace' => $this->l('Your shop uses the theme «{theme}». We will install the latest version of the Warehouse theme to replace it, adapting it to the current style of your shop.'),
+            'note_theme_update' => $this->l('Your shop already uses the Warehouse theme. We will update it to its latest version compatible with PrestaShop {latest}.'),
             'note_modules_title' => $this->l('Modules that need attention'),
             'note_modules_none' => $this->l('No installed module has known problems with PrestaShop 9.'),
             'note_modules_ok' => $this->l('The other %d installed modules have no known problems. They will also be tested in the development environment.'),
@@ -292,6 +389,10 @@ class Buhocps9check extends Module
             'xlsx_result' => $this->l('Result'),
             'xlsx_note' => $this->l('Note'),
         );
+        $messages['note_work'] = implode("\n", array($messages['note_work_dev'], $messages['note_work_time'],
+            $messages['note_work_tests'], $messages['note_work_switch']));
+
+        return $messages;
     }
 
     /**
@@ -394,18 +495,25 @@ class Buhocps9check extends Module
         }
         $html .= '</table>';
 
-        $html .= '<p style="margin:16px 0 8px;">' . $e(sprintf($messages['note_intro'], _PS_VERSION_, $latest)) . '</p>';
+        $vars = array('{current}' => _PS_VERSION_, '{latest}' => $latest, '{theme}' => $themeName);
+        $fill = function ($text) use ($vars) {
+            return strtr($text, $vars);
+        };
+        $html .= '<p style="margin:16px 0 8px;">' . nl2br($e($fill($messages['note_intro']))) . '</p>';
         $html .= '<p style="margin:12px 0;padding:12px 16px;background:#fff8e6;border-left:4px solid #f0a020;font-size:15px;"><strong>'
-            . $e($messages['note_budget']) . '</strong> ________ €</p>';
+            . nl2br($e($fill($messages['note_budget']))) . '</strong></p>';
 
         $html .= $h2 . $e($messages['note_work_title']) . '</h3><ul style="margin:0;padding-left:20px;">';
-        foreach (array('note_work_dev', 'note_work_time', 'note_work_tests', 'note_work_switch') as $key) {
-            $html .= '<li style="margin-bottom:6px;">' . $e($messages[$key]) . '</li>';
+        foreach (preg_split('/\R/', $messages['note_work']) as $line) {
+            $line = trim(ltrim(trim($line), '-•*'));
+            if ($line !== '') {
+                $html .= '<li style="margin-bottom:6px;">' . $e($fill($line)) . '</li>';
+            }
         }
         $html .= '</ul>';
 
         $html .= $h2 . $e($messages['note_theme_title']) . '</h3><p style="margin:0;">'
-            . $e($warehouse ? sprintf($messages['note_theme_update'], $latest) : sprintf($messages['note_theme_replace'], $themeName)) . '</p>';
+            . nl2br($e($fill($warehouse ? $messages['note_theme_update'] : $messages['note_theme_replace']))) . '</p>';
 
         $rows = '';
         $ok = 0;
@@ -420,7 +528,7 @@ class Buhocps9check extends Module
                 continue;
             }
             $color = $colors[$module['status']];
-            $note = $module['note'] . ($module['active'] ? '' : ' ' . $messages['action_disabled']);
+            $note = $module['note'] . ($module['active'] ? '' : ' ' . $fill($messages['action_disabled']));
             $rows .= '<tr><td style="' . $td . '"><strong>' . $e($module['display_name']) . '</strong><br><span style="color:#6b7a90;font-size:12px;">' . $e($module['name']) . '</span></td>'
                 . '<td style="' . $td . '">' . $e($module['version']) . '</td>'
                 . '<td style="' . $td . '"><span style="display:inline-block;background:' . $color[0] . ';color:' . $color[1] . ';font-weight:bold;font-size:12px;padding:2px 10px;border-radius:12px;white-space:nowrap;">' . $e($module['status_label']) . '</span></td>'
@@ -489,7 +597,7 @@ class Buhocps9check extends Module
             if (!$module['installed'] || !isset($styles[$module['status']])) {
                 continue;
             }
-            $note = $module['note'] . ($module['active'] ? '' : ' ' . $messages['action_disabled']);
+            $note = $module['note'] . ($module['active'] ? '' : ' ' . strtr($messages['action_disabled'], $report['vars']));
             $rows[] = array(
                 $module['display_name'] . ' (' . $module['name'] . ')',
                 $module['version'],
