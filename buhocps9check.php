@@ -19,6 +19,7 @@ if (!defined('_PS_VERSION_')) {
 }
 
 require_once dirname(__FILE__) . '/classes/BuhocPs9Scanner.php';
+require_once dirname(__FILE__) . '/classes/BuhocPs9Xlsx.php';
 
 // Herramientas para el MCP oficial de PrestaShop (src/). Solo existen a partir de PHP 8.1.
 if (version_compare(PHP_VERSION, '8.1.0', '>=')) {
@@ -42,7 +43,7 @@ class Buhocps9check extends Module
     {
         $this->name = 'buhocps9check';
         $this->tab = 'administration';
-        $this->version = '1.1.0';
+        $this->version = '1.2.0';
         $this->author = 'Buhoc';
         $this->need_instance = 0;
         $this->bootstrap = true;
@@ -72,13 +73,17 @@ class Buhocps9check extends Module
 
     public function getContent()
     {
-        $scan = Tools::isSubmit('submitBuhocps9checkScan') || Tools::isSubmit('submitBuhocps9checkCsv');
+        $scan = Tools::isSubmit('submitBuhocps9checkScan') || Tools::isSubmit('submitBuhocps9checkCsv')
+            || Tools::isSubmit('submitBuhocps9checkXlsx');
         $report = null;
         if ($scan) {
             @set_time_limit(300);
             $report = $this->buildReport();
             if (Tools::isSubmit('submitBuhocps9checkCsv')) {
-                $this->sendCsv($report);
+                $this->download($this->csvContent($report), 'text/csv; charset=UTF-8', 'csv');
+            }
+            if (Tools::isSubmit('submitBuhocps9checkXlsx')) {
+                $this->download($this->xlsxContent($report), 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'xlsx');
             }
         }
 
@@ -156,6 +161,7 @@ class Buhocps9check extends Module
             }
             unset($issue);
             $module['status_label'] = $messages['status_' . $module['status']];
+            $module['note'] = isset($messages['action_' . $module['status']]) ? $messages['action_' . $module['status']] : '';
             if ($module['installed'] && isset($counts[$module['status']])) {
                 $counts[$module['status']]++;
             }
@@ -238,27 +244,90 @@ class Buhocps9check extends Module
             'status_ready' => $this->l('Ready'),
             'status_native' => $this->l('Native'),
             'status_self' => $this->l('This module'),
+            // Anotaciones para el cliente
+            'action_blocked' => $this->l('Check whether the developer has released an update compatible with PrestaShop 9. If there is none, the module will have to be adapted or replaced.'),
+            'action_review' => $this->l('It may work with limitations. Check whether the developer has released an update compatible with PrestaShop 9.'),
+            'action_retired' => $this->l('PrestaShop 9 no longer includes it. If you use it, look for an alternative module.'),
+            'action_disabled' => $this->l('It is disabled in the current shop: if it is no longer used, it does not need to be migrated.'),
+            'xlsx_sheet' => $this->l('Modules'),
+            'xlsx_module' => $this->l('Module'),
+            'xlsx_version' => $this->l('Version'),
+            'xlsx_result' => $this->l('Result'),
+            'xlsx_note' => $this->l('Note'),
         );
     }
 
-    private function sendCsv(array $report)
+    /**
+     * CSV completo: una fila por módulo, con todos sus problemas y ubicaciones en la misma celda.
+     *
+     * @return string
+     */
+    public function csvContent(array $report)
     {
-        $rows = array(array('module', 'name', 'version', 'installed', 'active', 'status', 'severity', 'issue', 'locations'));
+        $rows = array(array('module', 'name', 'version', 'installed', 'active', 'status', 'note', 'issues', 'locations'));
         foreach ($report['modules'] as $module) {
-            $base = array($module['name'], $module['display_name'], $module['version'],
-                $module['installed'] ? 'yes' : 'no', $module['active'] ? 'yes' : 'no', $module['status_label']);
-            if (!$module['issues']) {
-                $rows[] = array_merge($base, array('', '', ''));
-            }
+            $issues = array();
+            $where = array();
             foreach ($module['issues'] as $issue) {
-                $rows[] = array_merge($base, array($issue['severity'], $issue['message'], implode(' ', $issue['where'])));
+                $issues[] = '[' . $issue['severity'] . '] ' . $issue['message'] . ($issue['count'] > 1 ? ' (x' . (int) $issue['count'] . ')' : '');
+                foreach ($issue['where'] as $place) {
+                    $where[] = $place;
+                }
             }
+            $rows[] = array($module['name'], $module['display_name'], $module['version'],
+                $module['installed'] ? 'yes' : 'no', $module['active'] ? 'yes' : 'no', $module['status_label'],
+                $module['note'], implode("\n", $issues), implode("\n", array_unique($where)));
         }
-        $rows[] = array('theme', $report['theme']['name'], $report['theme']['max'], '', '', $report['theme']['status'], $report['theme']['status'], $report['theme']['message'], '');
+        $rows[] = array('theme', $report['theme']['name'], $report['theme']['max'], '', '', $report['theme']['status'], '', $report['theme']['message'], '');
         foreach ($report['overrides'] as $override) {
-            $rows[] = array('override', $override['class'], '', '', '', '', $override['severity'], $override['message'], $override['file']);
+            $rows[] = array('override', $override['class'], '', '', '', $override['severity'], '', $override['message'], $override['file']);
         }
 
+        return $this->csv($rows);
+    }
+
+    /**
+     * Excel para el cliente: solo los módulos instalados con problemas, con módulo, versión, resultado y anotación.
+     *
+     * @return string
+     */
+    public function xlsxContent(array $report)
+    {
+        $messages = $this->messages();
+        $styles = array(
+            'blocked' => BuhocPs9Xlsx::STYLE_BLOCKED,
+            'review' => BuhocPs9Xlsx::STYLE_REVIEW,
+            'retired' => BuhocPs9Xlsx::STYLE_RETIRED,
+        );
+        $rows = array();
+        foreach ($report['modules'] as $module) {
+            if (!$module['installed'] || !isset($styles[$module['status']])) {
+                continue;
+            }
+            $note = $module['note'] . ($module['active'] ? '' : ' ' . $messages['action_disabled']);
+            $rows[] = array(
+                $module['display_name'] . ' (' . $module['name'] . ')',
+                $module['version'],
+                array($module['status_label'], $styles[$module['status']]),
+                $note,
+            );
+        }
+
+        return BuhocPs9Xlsx::build(
+            $messages['xlsx_sheet'],
+            array($messages['xlsx_module'], $messages['xlsx_version'], $messages['xlsx_result'], $messages['xlsx_note']),
+            $rows,
+            array(46, 11, 22, 90)
+        );
+    }
+
+    /**
+     * @param array $rows
+     *
+     * @return string
+     */
+    private function csv(array $rows)
+    {
         $out = fopen('php://temp', 'r+');
         fwrite($out, "\xEF\xBB\xBF");
         foreach ($rows as $row) {
@@ -275,13 +344,18 @@ class Buhocps9check extends Module
         $csv = stream_get_contents($out);
         fclose($out);
 
+        return $csv;
+    }
+
+    private function download($content, $type, $extension)
+    {
         while (ob_get_level() > 0) {
             ob_end_clean();
         }
-        header('Content-Type: text/csv; charset=UTF-8');
-        header('Content-Disposition: attachment; filename="prestashop9-compatibility-' . date('Ymd-Hi') . '.csv"');
-        header('Content-Length: ' . strlen($csv));
-        echo $csv;
+        header('Content-Type: ' . $type);
+        header('Content-Disposition: attachment; filename="prestashop9-compatibility-' . date('Ymd-Hi') . '.' . $extension . '"');
+        header('Content-Length: ' . strlen($content));
+        echo $content;
         exit;
     }
 }

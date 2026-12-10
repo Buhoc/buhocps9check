@@ -128,6 +128,25 @@ ES = {
     'PrestaShop MCP Server is not installed. It is available in the PrestaShop Marketplace for PrestaShop 8.2 and later.':
         'PrestaShop MCP Server no está instalado. Lo encontrarás en el Marketplace de PrestaShop, para PrestaShop 8.2 y posteriores.',
     'PrestaShop 9 Compatibility Checker': 'Comprobador de compatibilidad con PrestaShop 9',
+    'Check whether the developer has released an update compatible with PrestaShop 9. If there is none, the module will have to be adapted or replaced.':
+        'Revisar si el desarrollador tiene una actualización compatible con PrestaShop 9. Si no la hay, habrá que adaptar o sustituir el módulo.',
+    'It may work with limitations. Check whether the developer has released an update compatible with PrestaShop 9.':
+        'Puede funcionar con limitaciones. Revisar si el desarrollador tiene una actualización compatible con PrestaShop 9.',
+    'PrestaShop 9 no longer includes it. If you use it, look for an alternative module.':
+        'PrestaShop 9 ya no lo incluye. Si se usa, buscar un módulo alternativo.',
+    'It is disabled in the current shop: if it is no longer used, it does not need to be migrated.':
+        'Está desactivado en la tienda actual: si ya no se usa, no hace falta migrarlo.',
+    'Modules': 'Módulos',
+    'Module': 'Módulo',
+    'Version': 'Versión',
+    'Result': 'Resultado',
+    'Note': 'Anotación',
+    'Installed modules with problems: module, version, result and note. Ready to send to your client.':
+        'Módulos instalados con problemas: módulo, versión, resultado y anotación. Listo para enviar al cliente.',
+    'Excel: modules with problems': 'Excel: módulos con problemas',
+    'Every module in one row, with all its problems and where they are.':
+        'Cada módulo en una fila, con todos sus problemas y dónde están.',
+    'Full CSV': 'CSV completo',
 }
 
 SOURCES = (('buhocps9check.php', r"\$this->l\('((?:[^'\\]|\\.)*)'\)"),

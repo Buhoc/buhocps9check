@@ -15,7 +15,10 @@
     </div>
     <div class="bpc-buttons">
       <button type="submit" name="submitBuhocps9checkScan" value="1" class="btn btn-primary bpc-scan" data-busy="{l s='Analysing…' mod='buhocps9check'}">{if $bpc.report}{l s='Analyse again' mod='buhocps9check'}{else}{l s='Analyse my shop' mod='buhocps9check'}{/if}</button>
-      {if $bpc.report}<button type="submit" name="submitBuhocps9checkCsv" value="1" class="btn btn-default">{l s='Download CSV' mod='buhocps9check'}</button>{/if}
+      {if $bpc.report}
+        <button type="submit" name="submitBuhocps9checkXlsx" value="1" class="btn btn-default" title="{l s='Installed modules with problems: module, version, result and note. Ready to send to your client.' mod='buhocps9check'}">{l s='Excel: modules with problems' mod='buhocps9check'}</button>
+        <button type="submit" name="submitBuhocps9checkCsv" value="1" class="btn btn-default" title="{l s='Every module in one row, with all its problems and where they are.' mod='buhocps9check'}">{l s='Full CSV' mod='buhocps9check'}</button>
+      {/if}
     </div>
   </form>
 
@@ -86,7 +89,7 @@
                 {if !$module.installed}<br><span class="bpc-tag">{l s='Not installed' mod='buhocps9check'}</span>{elseif !$module.active}<br><span class="bpc-tag">{l s='Disabled' mod='buhocps9check'}</span>{/if}
               </td>
               <td>{$module.version|escape:'htmlall':'UTF-8'}</td>
-              <td><span class="bpc-status bpc-status-{$module.status|escape:'htmlall':'UTF-8'}">{$module.status_label|escape:'htmlall':'UTF-8'}</span></td>
+              <td><span class="bpc-status bpc-status-{$module.status|escape:'htmlall':'UTF-8'}">{$module.status_label|escape:'htmlall':'UTF-8'}</span>{if $module.note}<small class="bpc-note">{$module.note|escape:'htmlall':'UTF-8'}</small>{/if}</td>
               <td>
                 {if $module.issues}
                   <ul class="bpc-issues">

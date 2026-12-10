@@ -182,6 +182,7 @@ class CompatibilityTools
             'declared_max_version' => $module['max'],
             'status' => $module['status'],
             'status_label' => $module['status_label'],
+            'recommendation' => $module['note'],
             'issues' => $issues,
         ], static fn ($v) => $v !== '' && $v !== []);
     }

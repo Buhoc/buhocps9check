@@ -39,7 +39,17 @@ no existe en PrestaShop 9.
 **Servidor y tienda:** versión de PHP, extensiones que pide PrestaShop 9, límite
 de memoria, multitienda y volumen de datos a migrar.
 
-Cada problema indica el archivo y la línea. El informe se puede descargar en CSV.
+Cada problema indica el archivo y la línea. Los módulos que no funcionarán o hay
+que revisar llevan una anotación con qué hacer: comprobar si el desarrollador
+tiene una actualización para PrestaShop 9 y, si no, adaptarlo o sustituirlo.
+
+El informe se descarga de dos formas:
+
+- **Excel con los módulos con problemas:** módulo, versión, resultado y
+  anotación de cada módulo instalado que no funcionará, hay que revisar o ya no
+  incluye PrestaShop 9. Está pensado para enviarlo al cliente.
+- **CSV completo:** una fila por módulo, con todos sus problemas y su
+  ubicación, además del tema y los overrides.
 
 ### Pregúntale a Claude qué se romperá
 
@@ -110,7 +120,8 @@ break when you move to PrestaShop 9. It is read-only.
 - **Overrides:** flags overrides of classes removed in PrestaShop 9.
 - **Server:** PHP version, required extensions, memory limit, multistore and
   data volume.
-- File and line for every finding, and a CSV export.
+- File and line for every finding, with a recommendation for modules that will break.
+- Excel export of the modules with problems (module, version, result, note) to share with your client, plus a full CSV with one row per module.
 - **Ask Claude:** on PrestaShop 8.2+ with PHP 8.1 it works with the official
   PrestaShop MCP Server module (included with PrestaShop 9.2). It
   adds the read-only tools `buhocps9check-compatibility_report` and
