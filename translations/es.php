@@ -15,7 +15,7 @@ $_MODULE['<{buhocps9check}prestashop>buhocps9check_1ef1eb0982350036c9edc0e5bb4c1
 $_MODULE['<{buhocps9check}prestashop>buhocps9check_1f285a22fa8c46398cc776deb2cf412c'] = 'Usa la clase %s, que no existe en PrestaShop 9.';
 $_MODULE['<{buhocps9check}prestashop>buhocps9check_1f88c6e1079b42e3125fef4413c5a075'] = 'Se han restaurado los textos por defecto.';
 $_MODULE['<{buhocps9check}prestashop>buhocps9check_2421b62be951313948bbf4c64b18ee6a'] = 'No se ha podido leer la configuración del tema. Revísalo a mano.';
-$_MODULE['<{buhocps9check}prestashop>buhocps9check_24976a9970d7bdff52c3e443ce27237f'] = 'Nota para el cliente: módulos del tema actual';
+$_MODULE['<{buhocps9check}prestashop>buhocps9check_24976a9970d7bdff52c3e443ce27237f'] = 'Nota para el cliente: módulos del tema actual (no es Warehouse)';
 $_MODULE['<{buhocps9check}prestashop>buhocps9check_25d5d0da1c33c6da2272ca6507288503'] = 'Está desactivado en la tienda actual: si ya no se usa, no hace falta migrarlo.';
 $_MODULE['<{buhocps9check}prestashop>buhocps9check_2817f1ba62d27e9280c97ab0d7931929'] = 'Sin problemas detectados';
 $_MODULE['<{buhocps9check}prestashop>buhocps9check_29f9e75b4b8ea68efaf2056d8addf9eb'] = 'Textos guardados.';
@@ -44,11 +44,13 @@ $_MODULE['<{buhocps9check}prestashop>buhocps9check_730134d6a37e33f4e7ae6f40c6935
 $_MODULE['<{buhocps9check}prestashop>buhocps9check_75dc56142adb1a14fbd08a1f660d1e15'] = 'Los otros {count} módulos instalados no tienen problemas conocidos o pertenecen al core de PrestaShop, por tanto serán actualizados o sustituidos por la versión de la rama actual.';
 $_MODULE['<{buhocps9check}prestashop>buhocps9check_77f1c0bdabe60ab6597cd21b6ba8b9a7'] = 'Tema actual';
 $_MODULE['<{buhocps9check}prestashop>buhocps9check_79af31d0a3629498c1e0368ff8e2929d'] = 'Una instalación limpia de PrestaShop 9 con importación de datos evita las actualizaciones intermedias.';
+$_MODULE['<{buhocps9check}prestashop>buhocps9check_81a651b10298703bfe0ce508af12c1a2'] = 'Los {count} módulos propios del tema Warehouse se actualizarán junto con él, por eso no aparecen en la lista de módulos.';
 $_MODULE['<{buhocps9check}prestashop>buhocps9check_85bfdc28f0bbad7175941dd888ec160d'] = 'Versión de PrestaShop instalada';
 $_MODULE['<{buhocps9check}prestashop>buhocps9check_866afffedfdd32de74cc51772dfdd933'] = 'Usa %s, eliminada en PHP 8: error fatal en el servidor nuevo.';
 $_MODULE['<{buhocps9check}prestashop>buhocps9check_86e924723d20de9f59452e52ed96b065'] = 'PrestaShop %s (última versión disponible)';
 $_MODULE['<{buhocps9check}prestashop>buhocps9check_8a8cf4bb55bef053005fa499f52e35aa'] = 'Nota para el cliente: el tema no es Warehouse';
 $_MODULE['<{buhocps9check}prestashop>buhocps9check_8b7d714af702ddfba40ee1a1ce9dcf7f'] = 'Usa el hook %s, que PrestaShop 9 ya no ejecuta. Esa parte del módulo no se mostrará.';
+$_MODULE['<{buhocps9check}prestashop>buhocps9check_8bfc6c1111170b07fb64b89bd94f4f56'] = 'Nota para el cliente: módulos del tema cuando ya es Warehouse';
 $_MODULE['<{buhocps9check}prestashop>buhocps9check_8c76fab6459f34f22ad4a3f4b232d377'] = '%1$s productos, %2$s combinaciones, %3$s clientes, %4$s pedidos, %5$s idiomas';
 $_MODULE['<{buhocps9check}prestashop>buhocps9check_8dd6581329952de4e1c442551dde20d8'] = 'Extensiones de PHP que faltan para PrestaShop 9';
 $_MODULE['<{buhocps9check}prestashop>buhocps9check_8e10fa4bf6617427d89d27de0590c476'] = 'El plazo es de un mes aproximadamente desde la aceptación del presupuesto.';
@@ -76,10 +78,10 @@ $_MODULE['<{buhocps9check}prestashop>buhocps9check_d721757161f7f70c5b0949fdb6ec2
 $_MODULE['<{buhocps9check}prestashop>buhocps9check_d75d484e68bff4811462d030e3364afc'] = 'Lee el servicio twig del contenedor, que es privado en PrestaShop 9.';
 $_MODULE['<{buhocps9check}prestashop>buhocps9check_d7ee56137aa7238e7c5b8b32c6cd189f'] = 'Desde 1.6 cambian el tema y todos los módulos no nativos: lo más seguro es una instalación limpia con importación de datos.';
 $_MODULE['<{buhocps9check}prestashop>buhocps9check_d8d01af7358deaca82f9a17a89bb99dd'] = 'Datos a migrar';
-$_MODULE['<{buhocps9check}prestashop>buhocps9check_d9ce9d4efd79ab50c7f5c88abc0639ea'] = 'Los {count} módulos propios del tema actual se renuevan junto con él, por eso no aparecen en la lista de módulos.';
 $_MODULE['<{buhocps9check}prestashop>buhocps9check_dbda9a30fad3310d83accd9842de49b8'] = 'Nota para el cliente: título de la lista de módulos';
 $_MODULE['<{buhocps9check}prestashop>buhocps9check_dd15406bac2e57c8991cf51fd914164a'] = 'El tema declara compatibilidad con PrestaShop 9 (hasta %s).';
 $_MODULE['<{buhocps9check}prestashop>buhocps9check_df6ee03db80fcf55e91e8c2e12c847be'] = 'El paso a producción se realiza una vez hechas todas las pruebas necesarias.';
+$_MODULE['<{buhocps9check}prestashop>buhocps9check_e2198c763148ea584422cf2f4af5bfab'] = 'Los {count} módulos propios del tema actual no se usarán porque serán sustituidos por los módulos propios del tema Warehouse que instalaremos, por eso no aparecen en la lista de módulos.';
 $_MODULE['<{buhocps9check}prestashop>buhocps9check_e46791b703cf47241489afd7042d96f0'] = 'Módulo muy grande: solo se han analizado los primeros %s archivos.';
 $_MODULE['<{buhocps9check}prestashop>buhocps9check_e471f038a8de74c3a5834d07388de72c'] = 'El día del cambio, la tienda en producción queda parada durante una hora aproximadamente para copiar los últimos datos (pedidos, clientes, stock, etc.) y pasar a producción.';
 $_MODULE['<{buhocps9check}prestashop>buhocps9check_e55f75a29310d7b60f7ac1d390c8ae42'] = 'Módulo';

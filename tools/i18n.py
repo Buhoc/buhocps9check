@@ -156,8 +156,11 @@ ES = {
     'Your shop already uses the Warehouse theme. We will update it to its latest version compatible with PrestaShop {latest}.':
         'Su tienda ya usa el tema Warehouse. Lo actualizaremos a su última versión compatible con PrestaShop {latest}.',
     'Modules the client must provide us': 'Módulos que nos debe proporcionar el cliente',
-    'The {count} modules of the current theme are renewed together with it, so they are not in the module list.':
-        'Los {count} módulos propios del tema actual se renuevan junto con él, por eso no aparecen en la lista de módulos.',
+    'The {count} modules of the current theme will not be used because they will be replaced by the modules of the Warehouse theme we will install, so they are not in the module list.':
+        'Los {count} módulos propios del tema actual no se usarán porque serán sustituidos por los módulos propios del tema Warehouse que instalaremos, por eso no aparecen en la lista de módulos.',
+    'The {count} modules of the Warehouse theme will be updated together with it, so they are not in the module list.':
+        'Los {count} módulos propios del tema Warehouse se actualizarán junto con él, por eso no aparecen en la lista de módulos.',
+    'Client note: modules of the theme when it is already Warehouse': 'Nota para el cliente: módulos del tema cuando ya es Warehouse',
     'No installed module has known problems with PrestaShop 9.': 'Ningún módulo instalado tiene problemas conocidos con PrestaShop 9.',
     'The other {count} installed modules have no known problems or belong to the PrestaShop core, so they will be updated or replaced by the version of the current branch.':
         'Los otros {count} módulos instalados no tienen problemas conocidos o pertenecen al core de PrestaShop, por tanto serán actualizados o sustituidos por la versión de la rama actual.',
@@ -185,7 +188,7 @@ ES = {
         'Escríbelos como hablas con tus clientes. Se guardan para el idioma %s; deja un texto como está para mantener el de por defecto.',
     'You can use {current} for the installed PrestaShop version, {latest} for the latest version available, {theme} for the current theme and {count} for the number of modules.':
         'Puedes usar {current} para la versión de PrestaShop instalada, {latest} para la última versión disponible, {theme} para el tema actual y {count} para el número de módulos.',
-    'Client note: modules of the current theme': 'Nota para el cliente: módulos del tema actual',
+    'Client note: modules of the current theme': 'Nota para el cliente: módulos del tema actual (no es Warehouse)',
     'Client note: title of the module list': 'Nota para el cliente: título de la lista de módulos',
     'Client note: text after the module list': 'Nota para el cliente: texto después de la lista de módulos',
     'Technical report': 'Informe técnico',

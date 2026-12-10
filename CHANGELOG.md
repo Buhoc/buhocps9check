@@ -1,5 +1,9 @@
 # Historial de cambios
 
+## 1.5.1
+
+- Nuevo texto para los módulos del tema actual: no se usarán porque los sustituirán los módulos del tema Warehouse que se instalará. Si la tienda ya usa Warehouse, la nota dice que se actualizarán junto con él. Los dos textos son editables.
+
 ## 1.5.0
 
 - El panel se divide en dos pestañas: «Informe técnico» y «Nota para el cliente». La nota y sus textos editables tienen su propia pestaña.

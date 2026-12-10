@@ -44,7 +44,7 @@ class Buhocps9check extends Module
     // Textos editables desde el panel, por idioma. Vacío = texto por defecto.
     const TEXT_PREFIX = 'BUHOCPS9CHECK_TXT_';
     const TEXTS = array('action_blocked', 'action_review', 'action_retired', 'action_disabled',
-        'note_intro', 'note_budget', 'note_work', 'note_theme_replace', 'note_theme_update', 'note_theme_modules',
+        'note_intro', 'note_budget', 'note_work', 'note_theme_replace', 'note_theme_update', 'note_theme_modules', 'note_theme_modules_update',
         'note_modules_title', 'note_modules_ok');
     const RELEASES_URL = 'https://api.github.com/repos/PrestaShop/PrestaShop/releases?per_page=40';
 
@@ -52,7 +52,7 @@ class Buhocps9check extends Module
     {
         $this->name = 'buhocps9check';
         $this->tab = 'administration';
-        $this->version = '1.5.0';
+        $this->version = '1.5.1';
         $this->author = 'Buhoc';
         $this->need_instance = 0;
         $this->bootstrap = true;
@@ -275,6 +275,7 @@ class Buhocps9check extends Module
             'note_theme_replace' => $this->l('Client note: theme is not Warehouse'),
             'note_theme_update' => $this->l('Client note: theme is already Warehouse'),
             'note_theme_modules' => $this->l('Client note: modules of the current theme'),
+            'note_theme_modules_update' => $this->l('Client note: modules of the theme when it is already Warehouse'),
             'note_modules_title' => $this->l('Client note: title of the module list'),
             'note_modules_ok' => $this->l('Client note: text after the module list'),
         );
@@ -391,7 +392,8 @@ class Buhocps9check extends Module
             'note_theme_replace' => $this->l('Your shop uses the theme «{theme}». We will install the latest version of the Warehouse theme to replace it, adapting it to the current style of your shop.'),
             'note_theme_update' => $this->l('Your shop already uses the Warehouse theme. We will update it to its latest version compatible with PrestaShop {latest}.'),
             'note_modules_title' => $this->l('Modules the client must provide us'),
-            'note_theme_modules' => $this->l('The {count} modules of the current theme are renewed together with it, so they are not in the module list.'),
+            'note_theme_modules' => $this->l('The {count} modules of the current theme will not be used because they will be replaced by the modules of the Warehouse theme we will install, so they are not in the module list.'),
+            'note_theme_modules_update' => $this->l('The {count} modules of the Warehouse theme will be updated together with it, so they are not in the module list.'),
             'note_modules_none' => $this->l('No installed module has known problems with PrestaShop 9.'),
             'note_modules_ok' => $this->l('The other {count} installed modules have no known problems or belong to the PrestaShop core, so they will be updated or replaced by the version of the current branch.'),
             'xlsx_sheet' => $this->l('Modules'),
@@ -621,7 +623,7 @@ class Buhocps9check extends Module
         $html .= $h2 . $e($messages['note_theme_title']) . '</h3><p style="margin:0;">'
             . nl2br($e($fill($warehouse ? $messages['note_theme_update'] : $messages['note_theme_replace']))) . '</p>';
         if ($themeCount > 0) {
-            $html .= '<p style="margin:8px 0 0;">' . nl2br($e(strtr($fill($messages['note_theme_modules']), array('{count}' => $themeCount)))) . '</p>';
+            $html .= '<p style="margin:8px 0 0;">' . nl2br($e(strtr($fill($warehouse ? $messages['note_theme_modules_update'] : $messages['note_theme_modules']), array('{count}' => $themeCount)))) . '</p>';
         }
 
         $html .= $h2 . $e($fill($messages['note_modules_title'])) . '</h3>';
