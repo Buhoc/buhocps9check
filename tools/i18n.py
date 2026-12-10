@@ -138,8 +138,8 @@ ES = {
     'PrestaShop %s (latest version available)': 'PrestaShop %s (última versión disponible)',
     'Current theme': 'Tema actual',
     'Analysis date': 'Fecha del análisis',
-    'We have analysed your shop, which runs PrestaShop {current}. We propose updating it to PrestaShop {latest}, the latest version available. Below you will find how we work and the modules that need attention.':
-        'Hemos analizado su tienda, que funciona con PrestaShop {current}. Le proponemos actualizarla a PrestaShop {latest}, la última versión disponible. A continuación le explicamos cómo trabajamos y qué módulos necesitan atención.',
+    'We have analysed your shop, which runs PrestaShop {current}. We propose updating it to PrestaShop {latest}, the latest version available. Below you will find how we work and the modules you need to provide us.':
+        'Hemos analizado su tienda, que funciona con PrestaShop {current}. Le proponemos actualizarla a PrestaShop {latest}, la última versión disponible. A continuación le explicamos cómo trabajamos y qué módulos nos debe proporcionar.',
     'The budget for the update is: ________ €': 'El presupuesto de la actualización es de: ________ €',
     'How we work': 'Forma de trabajo',
     'We work in a development environment, a separate copy of the shop, so the current shop is not affected or interrupted and keeps selling as usual.':
@@ -155,10 +155,12 @@ ES = {
         'Su tienda usa el tema «{theme}». Instalaremos la última versión del tema Warehouse para sustituirlo, adaptándolo al estilo actual de la tienda.',
     'Your shop already uses the Warehouse theme. We will update it to its latest version compatible with PrestaShop {latest}.':
         'Su tienda ya usa el tema Warehouse. Lo actualizaremos a su última versión compatible con PrestaShop {latest}.',
-    'Modules that need attention': 'Módulos que necesitan atención',
+    'Modules the client must provide us': 'Módulos que nos debe proporcionar el cliente',
+    'The {count} modules of the current theme are renewed together with it, so they are not in the module list.':
+        'Los {count} módulos propios del tema actual se renuevan junto con él, por eso no aparecen en la lista de módulos.',
     'No installed module has known problems with PrestaShop 9.': 'Ningún módulo instalado tiene problemas conocidos con PrestaShop 9.',
-    'The other %d installed modules have no known problems. They will also be tested in the development environment.':
-        'Los otros %d módulos instalados no tienen problemas conocidos. También se probarán en el entorno de desarrollo.',
+    'The other {count} installed modules have no known problems or belong to the PrestaShop core, so they will be updated or replaced by the version of the current branch.':
+        'Los otros {count} módulos instalados no tienen problemas conocidos o pertenecen al core de PrestaShop, por tanto serán actualizados o sustituidos por la versión de la rama actual.',
     'Note for the client': 'Nota para el cliente',
     'A summary ready to paste in an email or in a SupportPal ticket note: current and proposed version, budget line to fill in, how we work, theme and modules with problems.':
         'Resumen listo para pegar en un email o en una nota de ticket de SupportPal: versión actual y propuesta, línea de presupuesto para completar, forma de trabajo, tema y módulos con problemas.',
@@ -181,8 +183,15 @@ ES = {
     'Notes and client note texts': 'Textos de las anotaciones y de la nota para el cliente',
     'Write them as you talk to your clients. They are saved for the language %s; leave a text as it is to keep the default one.':
         'Escríbelos como hablas con tus clientes. Se guardan para el idioma %s; deja un texto como está para mantener el de por defecto.',
-    'You can use {current} for the installed PrestaShop version, {latest} for the latest version available and {theme} for the current theme.':
-        'Puedes usar {current} para la versión de PrestaShop instalada, {latest} para la última versión disponible y {theme} para el tema actual.',
+    'You can use {current} for the installed PrestaShop version, {latest} for the latest version available, {theme} for the current theme and {count} for the number of modules.':
+        'Puedes usar {current} para la versión de PrestaShop instalada, {latest} para la última versión disponible, {theme} para el tema actual y {count} para el número de módulos.',
+    'Client note: modules of the current theme': 'Nota para el cliente: módulos del tema actual',
+    'Client note: title of the module list': 'Nota para el cliente: título de la lista de módulos',
+    'Client note: text after the module list': 'Nota para el cliente: texto después de la lista de módulos',
+    'Technical report': 'Informe técnico',
+    'Theme module': 'Módulo del tema',
+    'Your browser did not allow copying. Select the note and copy it with Ctrl+C or Cmd+C.':
+        'El navegador no ha permitido copiar. Selecciona la nota y cópiala con Ctrl+C o Cmd+C.',
     'Edited': 'Editado',
     'Save texts': 'Guardar textos',
     'Restore default texts': 'Restaurar textos por defecto',

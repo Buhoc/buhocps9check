@@ -44,14 +44,15 @@ class Buhocps9check extends Module
     // Textos editables desde el panel, por idioma. Vacío = texto por defecto.
     const TEXT_PREFIX = 'BUHOCPS9CHECK_TXT_';
     const TEXTS = array('action_blocked', 'action_review', 'action_retired', 'action_disabled',
-        'note_intro', 'note_budget', 'note_work', 'note_theme_replace', 'note_theme_update');
+        'note_intro', 'note_budget', 'note_work', 'note_theme_replace', 'note_theme_update', 'note_theme_modules',
+        'note_modules_title', 'note_modules_ok');
     const RELEASES_URL = 'https://api.github.com/repos/PrestaShop/PrestaShop/releases?per_page=40';
 
     public function __construct()
     {
         $this->name = 'buhocps9check';
         $this->tab = 'administration';
-        $this->version = '1.4.1';
+        $this->version = '1.5.0';
         $this->author = 'Buhoc';
         $this->need_instance = 0;
         $this->bootstrap = true;
@@ -95,7 +96,8 @@ class Buhocps9check extends Module
             $reset = Tools::isSubmit('submitBuhocps9checkTextsReset');
             $this->saveTexts($reset);
             // Recarga la página: PrestaShop no refresca en la misma petición los valores por idioma guardados.
-            Tools::redirectAdmin($this->configureUrl() . '&bpc_texts=' . ($reset ? 'reset' : 'saved'));
+            // Vuelve a analizar para enseñar la nota con los textos nuevos.
+            Tools::redirectAdmin($this->configureUrl() . '&bpc_texts=' . ($reset ? 'reset' : 'saved') . '&bpc_tab=note&submitBuhocps9checkScan=1');
         }
         $saved = '';
         if (Tools::getValue('bpc_texts') === 'saved') {
@@ -121,8 +123,9 @@ class Buhocps9check extends Module
             }
         }
 
-        $this->context->controller->addCSS($this->_path . 'views/css/admin.css');
-        $this->context->controller->addJS($this->_path . 'views/js/admin.js');
+        // La versión en la URL evita que el navegador use el CSS y el JS de una versión anterior.
+        $this->context->controller->addCSS($this->_path . 'views/css/admin.css?v=' . $this->version);
+        $this->context->controller->addJS($this->_path . 'views/js/admin.js?v=' . $this->version);
 
         $this->context->smarty->assign(array('bpc' => array(
             'logo' => $this->_path . 'logo.png?v=' . $this->version,
@@ -132,6 +135,7 @@ class Buhocps9check extends Module
             'report' => $report,
             'client_note' => $report ? $this->clientNoteHtml($report) : '',
             'texts' => $this->editableTexts(),
+            'tab' => Tools::getValue('bpc_tab') === 'note' ? 'note' : 'report',
             'texts_saved' => $saved,
             'lang_name' => $this->context->language->name,
             'guide_url' => self::GUIDE_URL,
@@ -192,6 +196,7 @@ class Buhocps9check extends Module
         unset($override);
 
         $modules = $scanner->scanModules($this->name);
+        $themeModules = $this->themeModules($theme);
         $vars = array('{current}' => _PS_VERSION_, '{latest}' => $this->latestPrestaShopVersion(), '{theme}' => $theme['name']);
         $counts = array('blocked' => 0, 'review' => 0, 'retired' => 0, 'probable' => 0, 'ready' => 0, 'native' => 0);
         foreach ($modules as &$module) {
@@ -200,6 +205,8 @@ class Buhocps9check extends Module
             }
             unset($issue);
             $module['status_label'] = $messages['status_' . $module['status']];
+            $module['theme_module'] = isset($themeModules['names'][strtolower($module['name'])])
+                || ($themeModules['warehouse'] && strpos(strtolower($module['name']), 'iqit') === 0);
             $module['note'] = isset($messages['action_' . $module['status']]) ? strtr($messages['action_' . $module['status']], $vars) : '';
             if ($module['installed'] && isset($counts[$module['status']])) {
                 $counts[$module['status']]++;
@@ -267,6 +274,9 @@ class Buhocps9check extends Module
             'note_work' => $this->l('Client note: how we work (one point per line)'),
             'note_theme_replace' => $this->l('Client note: theme is not Warehouse'),
             'note_theme_update' => $this->l('Client note: theme is already Warehouse'),
+            'note_theme_modules' => $this->l('Client note: modules of the current theme'),
+            'note_modules_title' => $this->l('Client note: title of the module list'),
+            'note_modules_ok' => $this->l('Client note: text after the module list'),
         );
         $texts = array();
         foreach (self::TEXTS as $key) {
@@ -370,7 +380,7 @@ class Buhocps9check extends Module
             'note_target_value' => $this->l('PrestaShop %s (latest version available)'),
             'note_theme' => $this->l('Current theme'),
             'note_date' => $this->l('Analysis date'),
-            'note_intro' => $this->l('We have analysed your shop, which runs PrestaShop {current}. We propose updating it to PrestaShop {latest}, the latest version available. Below you will find how we work and the modules that need attention.'),
+            'note_intro' => $this->l('We have analysed your shop, which runs PrestaShop {current}. We propose updating it to PrestaShop {latest}, the latest version available. Below you will find how we work and the modules you need to provide us.'),
             'note_budget' => $this->l('The budget for the update is: ________ €'),
             'note_work_title' => $this->l('How we work'),
             'note_work_dev' => $this->l('We work in a development environment, a separate copy of the shop, so the current shop is not affected or interrupted and keeps selling as usual.'),
@@ -380,9 +390,10 @@ class Buhocps9check extends Module
             'note_theme_title' => $this->l('Theme'),
             'note_theme_replace' => $this->l('Your shop uses the theme «{theme}». We will install the latest version of the Warehouse theme to replace it, adapting it to the current style of your shop.'),
             'note_theme_update' => $this->l('Your shop already uses the Warehouse theme. We will update it to its latest version compatible with PrestaShop {latest}.'),
-            'note_modules_title' => $this->l('Modules that need attention'),
+            'note_modules_title' => $this->l('Modules the client must provide us'),
+            'note_theme_modules' => $this->l('The {count} modules of the current theme are renewed together with it, so they are not in the module list.'),
             'note_modules_none' => $this->l('No installed module has known problems with PrestaShop 9.'),
-            'note_modules_ok' => $this->l('The other %d installed modules have no known problems. They will also be tested in the development environment.'),
+            'note_modules_ok' => $this->l('The other {count} installed modules have no known problems or belong to the PrestaShop core, so they will be updated or replaced by the version of the current branch.'),
             'xlsx_sheet' => $this->l('Modules'),
             'xlsx_module' => $this->l('Module'),
             'xlsx_version' => $this->l('Version'),
@@ -393,6 +404,76 @@ class Buhocps9check extends Module
             $messages['note_work_tests'], $messages['note_work_switch']));
 
         return $messages;
+    }
+
+    /**
+     * Módulos propios del tema actual y de su tema padre: los de «dependencies: modules» de theme.yml
+     * (1.7 y posteriores) o los de config.xml (1.6). Con Warehouse cuentan también los módulos iqit.
+     *
+     * @return array
+     */
+    private function themeModules(array $theme)
+    {
+        $result = array('names' => array(), 'warehouse' => false);
+        $dirs = array_filter(array($theme['name'], isset($theme['parent']) ? $theme['parent'] : ''));
+        foreach ($dirs as $dir) {
+            if (stripos($dir, 'warehouse') !== false) {
+                $result['warehouse'] = true;
+            }
+            if (!preg_match('/^[\w.-]+$/', $dir)) {
+                continue;
+            }
+            $base = _PS_ALL_THEMES_DIR_ . $dir;
+            if (is_file($base . '/config/theme.yml')) {
+                foreach ($this->yamlList((string) Tools::file_get_contents($base . '/config/theme.yml'), array('dependencies', 'modules')) as $name) {
+                    $result['names'][strtolower($name)] = true;
+                }
+            }
+            if (is_file($base . '/config.xml')
+                && preg_match_all('/<module\b[^>]*\bname="([\w-]+)"/', (string) Tools::file_get_contents($base . '/config.xml'), $m)) {
+                foreach ($m[1] as $name) {
+                    $result['names'][strtolower($name)] = true;
+                }
+            }
+        }
+
+        return $result;
+    }
+
+    /**
+     * Lee una lista de YAML sencilla («- valor») bajo una ruta de claves, sin librerías.
+     *
+     * @return array
+     */
+    private function yamlList($yml, array $path)
+    {
+        $stack = array();
+        $items = array();
+        foreach (preg_split('/\R/', $yml) as $line) {
+            if (trim($line) === '' || preg_match('/^\s*#/', $line)) {
+                continue;
+            }
+            $indent = strlen($line) - strlen(ltrim($line, ' '));
+            if (preg_match('/^\s*-\s*["\']?([\w.-]+)["\']?\s*$/', $line, $m)) {
+                while ($stack && end($stack) > $indent) {
+                    array_pop($stack);
+                }
+                if (array_slice(array_keys($stack), -count($path)) === $path) {
+                    $items[] = $m[1];
+                }
+                continue;
+            }
+            while ($stack && end($stack) >= $indent) {
+                array_pop($stack);
+            }
+            if (preg_match('/^\s*([\w-]+):/', $line, $m)) {
+                // Una clave repetida en otro nivel se reemplaza: la ruta solo usa los últimos niveles.
+                unset($stack[$m[1]]);
+                $stack[$m[1]] = $indent;
+            }
+        }
+
+        return $items;
     }
 
     /**
@@ -512,13 +593,16 @@ class Buhocps9check extends Module
         }
         $html .= '</ul>';
 
-        $html .= $h2 . $e($messages['note_theme_title']) . '</h3><p style="margin:0;">'
-            . nl2br($e($fill($warehouse ? $messages['note_theme_update'] : $messages['note_theme_replace']))) . '</p>';
-
         $rows = '';
         $ok = 0;
+        $themeCount = 0;
         foreach ($report['modules'] as $module) {
             if (!$module['installed']) {
+                continue;
+            }
+            // Los módulos del tema se renuevan con él: no se piden al cliente.
+            if (!empty($module['theme_module'])) {
+                $themeCount++;
                 continue;
             }
             if (!isset($colors[$module['status']])) {
@@ -534,7 +618,13 @@ class Buhocps9check extends Module
                 . '<td style="' . $td . '"><span style="display:inline-block;background:' . $color[0] . ';color:' . $color[1] . ';font-weight:bold;font-size:12px;padding:2px 10px;border-radius:12px;white-space:nowrap;">' . $e($module['status_label']) . '</span></td>'
                 . '<td style="' . $td . 'font-size:13px;">' . $e($note) . '</td></tr>';
         }
-        $html .= $h2 . $e($messages['note_modules_title']) . '</h3>';
+        $html .= $h2 . $e($messages['note_theme_title']) . '</h3><p style="margin:0;">'
+            . nl2br($e($fill($warehouse ? $messages['note_theme_update'] : $messages['note_theme_replace']))) . '</p>';
+        if ($themeCount > 0) {
+            $html .= '<p style="margin:8px 0 0;">' . nl2br($e(strtr($fill($messages['note_theme_modules']), array('{count}' => $themeCount)))) . '</p>';
+        }
+
+        $html .= $h2 . $e($fill($messages['note_modules_title'])) . '</h3>';
         if ($rows === '') {
             $html .= '<p style="margin:0;">' . $e($messages['note_modules_none']) . '</p>';
         } else {
@@ -544,7 +634,7 @@ class Buhocps9check extends Module
                 . $rows . '</table>';
         }
         if ($ok > 0) {
-            $html .= '<p style="margin:10px 0 0;color:#6b7a90;font-size:13px;">' . $e(sprintf($messages['note_modules_ok'], $ok)) . '</p>';
+            $html .= '<p style="margin:10px 0 0;color:#6b7a90;font-size:13px;">' . nl2br($e(strtr($fill($messages['note_modules_ok']), array('{count}' => $ok)))) . '</p>';
         }
 
         return $html . '</div>';
@@ -594,7 +684,7 @@ class Buhocps9check extends Module
         );
         $rows = array();
         foreach ($report['modules'] as $module) {
-            if (!$module['installed'] || !isset($styles[$module['status']])) {
+            if (!$module['installed'] || !isset($styles[$module['status']]) || !empty($module['theme_module'])) {
                 continue;
             }
             $note = $module['note'] . ($module['active'] ? '' : ' ' . strtr($messages['action_disabled'], $report['vars']));

@@ -32,6 +32,12 @@
 
   {if $bpc.report}
     {assign var=r value=$bpc.report}
+    <div class="bpc-tabs" role="tablist">
+      <button type="button" class="bpc-tab{if $bpc.tab == 'report'} active{/if}" data-bpc-tab="report">{l s='Technical report' mod='buhocps9check'}</button>
+      <button type="button" class="bpc-tab{if $bpc.tab == 'note'} active{/if}" data-bpc-tab="note">{l s='Note for the client' mod='buhocps9check'}</button>
+    </div>
+
+    <div class="bpc-pane" data-bpc-pane="report"{if $bpc.tab == 'note'} hidden{/if}>
     <div class="bpc-summary">
       <div class="bpc-stat bpc-blocker"><strong>{$r.blockers|intval}</strong><span>{l s='Blocking problems' mod='buhocps9check'}</span></div>
       <div class="bpc-stat bpc-warning"><strong>{$r.counts.review|intval}</strong><span>{l s='Modules to review' mod='buhocps9check'}</span></div>
@@ -39,18 +45,6 @@
       <div class="bpc-stat bpc-ok"><strong>{$r.ok_modules|intval}</strong><span>{l s='Modules without problems' mod='buhocps9check'}</span></div>
     </div>
     <p class="bpc-muted">{l s='Counts cover installed modules. Analysis of %1$s. Data: %2$s.' sprintf=[$r.date, $r.source] mod='buhocps9check'}</p>
-
-    <div class="bpc-card bpc-clientnote">
-      <h2>{l s='Note for the client' mod='buhocps9check'}</h2>
-      <p>{l s='A summary ready to paste in an email or in a SupportPal ticket note: current and proposed version, budget line to fill in, how we work, theme and modules with problems.' mod='buhocps9check'}</p>
-      <div class="bpc-buttons">
-        <button type="button" class="btn btn-primary" data-bpc-copy="rich" data-done="{l s='Copied' mod='buhocps9check'}">{l s='Copy for email or ticket' mod='buhocps9check'}</button>
-        <button type="button" class="btn btn-default" data-bpc-copy="code" data-done="{l s='Copied' mod='buhocps9check'}">{l s='Copy HTML code' mod='buhocps9check'}</button>
-        <button type="submit" form="bpc-form" name="submitBuhocps9checkHtml" value="1" class="btn btn-default">{l s='Download HTML' mod='buhocps9check'}</button>
-      </div>
-      <div class="bpc-note-preview">{$bpc.client_note nofilter}</div>
-      <details><summary>{l s='HTML code' mod='buhocps9check'}</summary><textarea class="bpc-note-code" readonly rows="8">{$bpc.client_note|escape:'htmlall':'UTF-8'}</textarea></details>
-    </div>
 
     <div class="bpc-cols">
       <div class="bpc-card">
@@ -99,6 +93,7 @@
             <tr data-installed="{if $module.installed}1{else}0{/if}" data-problem="{if $module.status == 'blocked' || $module.status == 'review' || $module.status == 'retired'}1{else}0{/if}">
               <td><strong>{$module.display_name|escape:'htmlall':'UTF-8'}</strong><br><code>{$module.name|escape:'htmlall':'UTF-8'}</code>{if $module.author} · {$module.author|escape:'htmlall':'UTF-8'}{/if}
                 {if !$module.installed}<br><span class="bpc-tag">{l s='Not installed' mod='buhocps9check'}</span>{elseif !$module.active}<br><span class="bpc-tag">{l s='Disabled' mod='buhocps9check'}</span>{/if}
+                {if $module.theme_module}<span class="bpc-tag">{l s='Theme module' mod='buhocps9check'}</span>{/if}
               </td>
               <td>{$module.version|escape:'htmlall':'UTF-8'}</td>
               <td><span class="bpc-status bpc-status-{$module.status|escape:'htmlall':'UTF-8'}">{$module.status_label|escape:'htmlall':'UTF-8'}</span>{if $module.note}<small class="bpc-note">{$module.note|escape:'htmlall':'UTF-8'}</small>{/if}</td>
@@ -129,26 +124,42 @@
       <p class="bpc-empty" hidden>{l s='No modules with problems.' mod='buhocps9check'}</p>
       <p class="bpc-muted">{l s='The analysis looks for known problems in the code: it cannot run the modules. A module without problems found should still be tested in a copy of the shop.' mod='buhocps9check'}</p>
     </div>
+    </div>
+
+    <div class="bpc-pane" data-bpc-pane="note"{if $bpc.tab != 'note'} hidden{/if}>
+    <div class="bpc-card bpc-clientnote">
+      <h2>{l s='Note for the client' mod='buhocps9check'}</h2>
+      <p>{l s='A summary ready to paste in an email or in a SupportPal ticket note: current and proposed version, budget line to fill in, how we work, theme and modules with problems.' mod='buhocps9check'}</p>
+      <div class="bpc-buttons">
+        <button type="button" class="btn btn-primary" data-bpc-copy="rich" data-done="{l s='Copied' mod='buhocps9check'}" data-fail="{l s='Your browser did not allow copying. Select the note and copy it with Ctrl+C or Cmd+C.' mod='buhocps9check'}">{l s='Copy for email or ticket' mod='buhocps9check'}</button>
+        <button type="button" class="btn btn-default" data-bpc-copy="code" data-done="{l s='Copied' mod='buhocps9check'}" data-fail="{l s='Your browser did not allow copying. Select the note and copy it with Ctrl+C or Cmd+C.' mod='buhocps9check'}">{l s='Copy HTML code' mod='buhocps9check'}</button>
+        <button type="submit" form="bpc-form" name="submitBuhocps9checkHtml" value="1" class="btn btn-default">{l s='Download HTML' mod='buhocps9check'}</button>
+      </div>
+      <div class="bpc-note-preview">{$bpc.client_note nofilter}</div>
+      <details><summary>{l s='HTML code' mod='buhocps9check'}</summary><textarea class="bpc-note-code" readonly rows="8">{$bpc.client_note|escape:'htmlall':'UTF-8'}</textarea></details>
+    </div>
+
+    <form method="post" action="{$bpc.action|escape:'htmlall':'UTF-8'}" class="bpc-card bpc-texts">
+      <details{if $bpc.texts_saved} open{/if}>
+        <summary><h2>{l s='Notes and client note texts' mod='buhocps9check'}</h2></summary>
+        {if $bpc.texts_saved}<p class="alert alert-success">{$bpc.texts_saved|escape:'htmlall':'UTF-8'}</p>{/if}
+        <p>{l s='Write them as you talk to your clients. They are saved for the language %s; leave a text as it is to keep the default one.' sprintf=[$bpc.lang_name] mod='buhocps9check'}</p>
+        <p class="bpc-muted">{l s='You can use {current} for the installed PrestaShop version, {latest} for the latest version available, {theme} for the current theme and {count} for the number of modules.' mod='buhocps9check'}</p>
+        {foreach $bpc.texts as $text}
+          <div class="form-group">
+            <label for="bpc_text_{$text.key|escape:'htmlall':'UTF-8'}">{$text.label|escape:'htmlall':'UTF-8'}{if $text.custom} <span class="bpc-tag">{l s='Edited' mod='buhocps9check'}</span>{/if}</label>
+            <textarea class="form-control" id="bpc_text_{$text.key|escape:'htmlall':'UTF-8'}" name="bpc_text_{$text.key|escape:'htmlall':'UTF-8'}" rows="{if $text.multiline}5{else}2{/if}">{$text.value|escape:'htmlall':'UTF-8'}</textarea>
+          </div>
+        {/foreach}
+        <div class="bpc-buttons">
+          <button type="submit" name="submitBuhocps9checkTexts" value="1" class="btn btn-primary">{l s='Save texts' mod='buhocps9check'}</button>
+          <button type="submit" name="submitBuhocps9checkTextsReset" value="1" class="btn btn-default">{l s='Restore default texts' mod='buhocps9check'}</button>
+        </div>
+      </details>
+    </form>
+    </div>
   {/if}
 
-  <form method="post" action="{$bpc.action|escape:'htmlall':'UTF-8'}" class="bpc-card bpc-texts">
-    <details{if $bpc.texts_saved} open{/if}>
-      <summary><h2>{l s='Notes and client note texts' mod='buhocps9check'}</h2></summary>
-      {if $bpc.texts_saved}<p class="alert alert-success">{$bpc.texts_saved|escape:'htmlall':'UTF-8'}</p>{/if}
-      <p>{l s='Write them as you talk to your clients. They are saved for the language %s; leave a text as it is to keep the default one.' sprintf=[$bpc.lang_name] mod='buhocps9check'}</p>
-      <p class="bpc-muted">{l s='You can use {current} for the installed PrestaShop version, {latest} for the latest version available and {theme} for the current theme.' mod='buhocps9check'}</p>
-      {foreach $bpc.texts as $text}
-        <div class="form-group">
-          <label for="bpc_text_{$text.key|escape:'htmlall':'UTF-8'}">{$text.label|escape:'htmlall':'UTF-8'}{if $text.custom} <span class="bpc-tag">{l s='Edited' mod='buhocps9check'}</span>{/if}</label>
-          <textarea class="form-control" id="bpc_text_{$text.key|escape:'htmlall':'UTF-8'}" name="bpc_text_{$text.key|escape:'htmlall':'UTF-8'}" rows="{if $text.multiline}5{else}2{/if}">{$text.value|escape:'htmlall':'UTF-8'}</textarea>
-        </div>
-      {/foreach}
-      <div class="bpc-buttons">
-        <button type="submit" name="submitBuhocps9checkTexts" value="1" class="btn btn-primary">{l s='Save texts' mod='buhocps9check'}</button>
-        <button type="submit" name="submitBuhocps9checkTextsReset" value="1" class="btn btn-default">{l s='Restore default texts' mod='buhocps9check'}</button>
-      </div>
-    </details>
-  </form>
 
   <div class="bpc-card bpc-cta">
     <div>

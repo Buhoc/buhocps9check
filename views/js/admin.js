@@ -45,23 +45,41 @@
       apply('problems');
     }
 
+    // Pestañas: informe técnico y nota para el cliente.
+    var tabs = root.querySelectorAll('[data-bpc-tab]');
+    var panes = root.querySelectorAll('[data-bpc-pane]');
+    for (var t = 0; t < tabs.length; t++) {
+      tabs[t].onclick = function () {
+        var name = this.getAttribute('data-bpc-tab');
+        for (var a = 0; a < tabs.length; a++) {
+          tabs[a].className = 'bpc-tab' + (tabs[a].getAttribute('data-bpc-tab') === name ? ' active' : '');
+        }
+        for (var b = 0; b < panes.length; b++) {
+          panes[b].hidden = panes[b].getAttribute('data-bpc-pane') !== name;
+        }
+      };
+    }
+
     // Nota para el cliente: copia con formato (email, SupportPal) o el código HTML.
     var preview = root.querySelector('.bpc-note-preview');
     var code = root.querySelector('.bpc-note-code');
     var copyButtons = root.querySelectorAll('[data-bpc-copy]');
 
     function done(button) {
-      var label = button.innerHTML;
-      button.innerHTML = button.getAttribute('data-done') || label;
+      if (button.getAttribute('data-label') === null) {
+        button.setAttribute('data-label', button.innerHTML);
+      }
+      button.innerHTML = button.getAttribute('data-done');
       setTimeout(function () {
-        button.innerHTML = label;
+        button.innerHTML = button.getAttribute('data-label');
       }, 2000);
     }
 
-    function copySelection(node) {
+    // Copia con execCommand: funciona en cualquier navegador y sin permisos, también fuera de HTTPS.
+    function copyNode(node) {
+      var selection = window.getSelection();
       var range = document.createRange();
       range.selectNodeContents(node);
-      var selection = window.getSelection();
       selection.removeAllRanges();
       selection.addRange(range);
       var ok = false;
@@ -74,38 +92,63 @@
       return ok;
     }
 
+    function copyText(text) {
+      var area = document.createElement('textarea');
+      area.value = text;
+      area.setAttribute('readonly', '');
+      area.style.position = 'fixed';
+      area.style.top = '0';
+      area.style.left = '-9999px';
+      document.body.appendChild(area);
+      area.select();
+      var ok = false;
+      try {
+        ok = document.execCommand('copy');
+      } catch (err) {
+        ok = false;
+      }
+      document.body.removeChild(area);
+      return ok;
+    }
+
+    function copyWithApi(button, rich) {
+      if (!navigator.clipboard || !window.isSecureContext) {
+        return false;
+      }
+      var promise;
+      if (rich && window.ClipboardItem) {
+        promise = navigator.clipboard.write([new window.ClipboardItem({
+          'text/html': new Blob([code.value], { type: 'text/html' }),
+          'text/plain': new Blob([preview.innerText], { type: 'text/plain' })
+        })]);
+      } else if (!rich) {
+        promise = navigator.clipboard.writeText(code.value);
+      } else {
+        return false;
+      }
+      promise.then(function () {
+        done(button);
+      }, function () {
+        window.alert(button.getAttribute('data-fail'));
+      });
+      return true;
+    }
+
     for (var c = 0; c < copyButtons.length; c++) {
-      copyButtons[c].onclick = function () {
+      copyButtons[c].onclick = function (event) {
+        if (event) {
+          event.preventDefault();
+        }
         var button = this;
         if (!preview || !code) {
           return;
         }
-        if (button.getAttribute('data-bpc-copy') === 'code') {
-          if (navigator.clipboard && window.isSecureContext) {
-            navigator.clipboard.writeText(code.value).then(function () {
-              done(button);
-            });
-          } else {
-            code.select();
-            document.execCommand('copy');
-            done(button);
-          }
-          return;
-        }
-        if (navigator.clipboard && window.ClipboardItem && window.isSecureContext) {
-          var item = new window.ClipboardItem({
-            'text/html': new Blob([code.value], { type: 'text/html' }),
-            'text/plain': new Blob([preview.innerText], { type: 'text/plain' })
-          });
-          navigator.clipboard.write([item]).then(function () {
-            done(button);
-          }, function () {
-            if (copySelection(preview)) {
-              done(button);
-            }
-          });
-        } else if (copySelection(preview)) {
+        var rich = button.getAttribute('data-bpc-copy') === 'rich';
+        // Primero la copia clásica, que conserva el formato al copiar la vista previa.
+        if (rich ? copyNode(preview) : copyText(code.value)) {
           done(button);
+        } else if (!copyWithApi(button, rich)) {
+          window.alert(button.getAttribute('data-fail'));
         }
       };
     }

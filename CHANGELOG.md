@@ -1,5 +1,14 @@
 # Historial de cambios
 
+## 1.5.0
+
+- El panel se divide en dos pestañas: «Informe técnico» y «Nota para el cliente». La nota y sus textos editables tienen su propia pestaña.
+- Los botones de copiar funcionan en más navegadores: primero usan la copia clásica y, si el navegador no la permite, la API del portapapeles. Si ninguna funciona, avisan.
+- El CSS y el JavaScript del panel se cargan con la versión en la URL, para que el navegador no use los de una versión anterior.
+- La nota para el cliente y el Excel ya no incluyen los módulos del tema actual (los de `dependencies: modules` de su theme.yml o de su tema padre, y los iqit de Warehouse), porque se renuevan con el tema. El informe técnico y el CSV los siguen mostrando, marcados como «Módulo del tema».
+- Nuevos textos de la nota: «Módulos que nos debe proporcionar el cliente» y el texto final sobre los módulos sin problemas o del core de PrestaShop. Son editables, como el aviso de los módulos del tema, y admiten `{count}`.
+- Al guardar los textos, el panel vuelve a analizar la tienda y abre la pestaña de la nota.
+
 ## 1.4.1
 
 - Nuevo texto de recomendación de Factoría Digital en «¿Listo para migrar?». El enlace de afiliado sigue en su botón.
