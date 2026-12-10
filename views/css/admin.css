@@ -99,3 +99,6 @@
 .bpc .bpc-mcp p { margin: 0 0 6px; }
 .bpc .bpc-note { display: block; margin-top: 6px; max-width: 240px; font-size: 12px; line-height: 1.4; color: var(--bs-muted); }
 .bpc .bpc-status-blocked + .bpc-note { color: #a1211b; }
+.bpc .bpc-clientnote .bpc-buttons { margin: 10px 0 16px; }
+.bpc .bpc-note-preview { border: 1px dashed #b8c9de; border-radius: 10px; padding: 16px; background: #fff; overflow-x: auto; }
+.bpc .bpc-note-code { width: 100%; margin-top: 8px; font-family: Menlo, Consolas, monospace; font-size: 12px; }

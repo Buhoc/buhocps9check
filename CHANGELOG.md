@@ -1,5 +1,13 @@
 # Historial de cambios
 
+## 1.3.0
+
+- Nueva «Nota para el cliente» en HTML con estilos, para pegarla en un email o en una nota de ticket de SupportPal. Incluye la versión de PrestaShop instalada y la propuesta, una línea de presupuesto para completar, la forma de trabajo, el tema y los módulos con problemas. Se puede copiar con formato, copiar el código HTML o descargarla.
+- La última versión estable de PrestaShop se consulta en GitHub y se guarda un día. Sin conexión se usa 9.2.1.
+- Si el tema no es Warehouse, la nota explica que se instalará la última versión de Warehouse adaptada al estilo actual de la tienda.
+- Nueva anotación para los módulos que no funcionarán o hay que revisar: el cliente debe proporcionar una actualización compatible o puede consultarnos una alternativa de compra.
+- Al desinstalar se borra la versión guardada.
+
 ## 1.2.0
 
 - Los módulos que no funcionarán llevan una anotación: revisar si el desarrollador tiene una actualización compatible con PrestaShop 9 y, si no, adaptarlo o sustituirlo. Los que hay que revisar o que PrestaShop 9 ya no incluye llevan la suya.

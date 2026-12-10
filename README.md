@@ -40,10 +40,17 @@ no existe en PrestaShop 9.
 de memoria, multitienda y volumen de datos a migrar.
 
 Cada problema indica el archivo y la línea. Los módulos que no funcionarán o hay
-que revisar llevan una anotación con qué hacer: comprobar si el desarrollador
-tiene una actualización para PrestaShop 9 y, si no, adaptarlo o sustituirlo.
+que revisar llevan una anotación para el cliente: debe proporcionar una
+actualización compatible con PrestaShop 9 o consultar una alternativa de compra.
 
-El informe se descarga de dos formas:
+**Nota para el cliente:** un resumen en HTML con estilos para pegar en un email
+o en una nota de ticket (SupportPal u otro). Incluye la versión instalada, la
+última versión de PrestaShop (consultada en GitHub), una línea de presupuesto
+para completar, la forma de trabajo (entorno de desarrollo, un mes aproximado,
+paso a producción tras las pruebas con una hora de parada), el tema y los
+módulos con problemas. Se copia con formato, como código HTML o se descarga.
+
+El informe también se descarga de dos formas:
 
 - **Excel con los módulos con problemas:** módulo, versión, resultado y
   anotación de cada módulo instalado que no funcionará, hay que revisar o ya no
@@ -121,6 +128,7 @@ break when you move to PrestaShop 9. It is read-only.
 - **Server:** PHP version, required extensions, memory limit, multistore and
   data volume.
 - File and line for every finding, with a recommendation for modules that will break.
+- A styled HTML note for the client (email or helpdesk ticket) with installed and latest PrestaShop version, budget line, way of working, theme and modules with problems.
 - Excel export of the modules with problems (module, version, result, note) to share with your client, plus a full CSV with one row per module.
 - **Ask Claude:** on PrestaShop 8.2+ with PHP 8.1 it works with the official
   PrestaShop MCP Server module (included with PrestaShop 9.2). It

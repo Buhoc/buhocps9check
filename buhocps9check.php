@@ -38,12 +38,16 @@ class Buhocps9check extends Module
 {
     const GUIDE_URL = 'https://www.buhoc.com/migrar-prestashop-9/';
     const PARTNER_URL = 'https://www.factoriadigital.com/gestion/aff.php?aff=300';
+    const LATEST_KEY = 'BUHOCPS9CHECK_LATEST';
+    // Versión usada si no se puede consultar GitHub: la de los datos del análisis.
+    const FALLBACK_VERSION = '9.2.1';
+    const RELEASES_URL = 'https://api.github.com/repos/PrestaShop/PrestaShop/releases?per_page=40';
 
     public function __construct()
     {
         $this->name = 'buhocps9check';
         $this->tab = 'administration';
-        $this->version = '1.2.0';
+        $this->version = '1.3.0';
         $this->author = 'Buhoc';
         $this->need_instance = 0;
         $this->bootstrap = true;
@@ -60,6 +64,13 @@ class Buhocps9check extends Module
         return parent::install();
     }
 
+    public function uninstall()
+    {
+        Configuration::deleteByName(self::LATEST_KEY);
+
+        return parent::uninstall();
+    }
+
     /**
      * Permite que PrestaShop MCP Server (ps_mcp_server, PrestaShop 8.2+) encuentre las herramientas de src/,
      * para preguntar a Claude u otro asistente qué fallará al migrar a PrestaShop 9.
@@ -74,13 +85,17 @@ class Buhocps9check extends Module
     public function getContent()
     {
         $scan = Tools::isSubmit('submitBuhocps9checkScan') || Tools::isSubmit('submitBuhocps9checkCsv')
-            || Tools::isSubmit('submitBuhocps9checkXlsx');
+            || Tools::isSubmit('submitBuhocps9checkXlsx') || Tools::isSubmit('submitBuhocps9checkHtml');
         $report = null;
         if ($scan) {
             @set_time_limit(300);
             $report = $this->buildReport();
             if (Tools::isSubmit('submitBuhocps9checkCsv')) {
                 $this->download($this->csvContent($report), 'text/csv; charset=UTF-8', 'csv');
+            }
+            if (Tools::isSubmit('submitBuhocps9checkHtml')) {
+                $html = '<!DOCTYPE html><html><head><meta charset="utf-8"></head><body>' . $this->clientNoteHtml($report) . '</body></html>';
+                $this->download($html, 'text/html; charset=UTF-8', 'html');
             }
             if (Tools::isSubmit('submitBuhocps9checkXlsx')) {
                 $this->download($this->xlsxContent($report), 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'xlsx');
@@ -96,6 +111,7 @@ class Buhocps9check extends Module
             'version' => $this->version,
             'action' => $this->configureUrl(),
             'report' => $report,
+            'client_note' => $report ? $this->clientNoteHtml($report) : '',
             'guide_url' => self::GUIDE_URL,
             'partner_url' => self::PARTNER_URL,
             'ps_version' => _PS_VERSION_,
@@ -245,16 +261,185 @@ class Buhocps9check extends Module
             'status_native' => $this->l('Native'),
             'status_self' => $this->l('This module'),
             // Anotaciones para el cliente
-            'action_blocked' => $this->l('Check whether the developer has released an update compatible with PrestaShop 9. If there is none, the module will have to be adapted or replaced.'),
-            'action_review' => $this->l('It may work with limitations. Check whether the developer has released an update compatible with PrestaShop 9.'),
+            'action_blocked' => $this->l('You must provide us with an update compatible with PrestaShop 9. If there is none, you can ask us for an alternative module to buy instead.'),
+            'action_review' => $this->l('You must provide us with an update compatible with PrestaShop 9. If there is none, you can ask us for an alternative module to buy instead.'),
             'action_retired' => $this->l('PrestaShop 9 no longer includes it. If you use it, look for an alternative module.'),
             'action_disabled' => $this->l('It is disabled in the current shop: if it is no longer used, it does not need to be migrated.'),
+            // Nota para el cliente
+            'note_title_small' => $this->l('PrestaShop update'),
+            'note_title' => $this->l('Update of your shop to PrestaShop %s'),
+            'note_current' => $this->l('Installed PrestaShop version'),
+            'note_target' => $this->l('Proposed version'),
+            'note_target_value' => $this->l('PrestaShop %s (latest version available)'),
+            'note_theme' => $this->l('Current theme'),
+            'note_date' => $this->l('Analysis date'),
+            'note_intro' => $this->l('We have analysed your shop, which runs PrestaShop %1$s. We propose updating it to PrestaShop %2$s, the latest version available. Below you will find how we work and the modules that need attention.'),
+            'note_budget' => $this->l('The budget for the update is:'),
+            'note_work_title' => $this->l('How we work'),
+            'note_work_dev' => $this->l('We work in a development environment, a separate copy of the shop, so the current shop is not affected or interrupted and keeps selling as usual.'),
+            'note_work_time' => $this->l('The work takes about one month from the acceptance of the budget.'),
+            'note_work_tests' => $this->l('The move to production is done once all the necessary tests have been carried out.'),
+            'note_work_switch' => $this->l('On the day of the switch, the shop in production is stopped for about one hour to copy the latest data (orders, customers, stock, etc.) and move to production.'),
+            'note_theme_title' => $this->l('Theme'),
+            'note_theme_replace' => $this->l('Your shop uses the theme «%s». We will install the latest version of the Warehouse theme to replace it, adapting it to the current style of your shop.'),
+            'note_theme_update' => $this->l('Your shop already uses the Warehouse theme. We will update it to its latest version compatible with PrestaShop %s.'),
+            'note_modules_title' => $this->l('Modules that need attention'),
+            'note_modules_none' => $this->l('No installed module has known problems with PrestaShop 9.'),
+            'note_modules_ok' => $this->l('The other %d installed modules have no known problems. They will also be tested in the development environment.'),
             'xlsx_sheet' => $this->l('Modules'),
             'xlsx_module' => $this->l('Module'),
             'xlsx_version' => $this->l('Version'),
             'xlsx_result' => $this->l('Result'),
             'xlsx_note' => $this->l('Note'),
         );
+    }
+
+    /**
+     * Última versión estable de PrestaShop publicada en GitHub. Se guarda un día; sin conexión
+     * se usa la versión con la que se generaron los datos del análisis.
+     *
+     * @return string
+     */
+    public function latestPrestaShopVersion()
+    {
+        $cached = json_decode((string) Configuration::get(self::LATEST_KEY), true);
+        if (is_array($cached) && !empty($cached['version']) && isset($cached['time']) && $cached['time'] > time() - 86400) {
+            return $cached['version'];
+        }
+
+        $latest = '';
+        $body = $this->httpGet(self::RELEASES_URL);
+        $releases = $body ? json_decode($body, true) : null;
+        if (is_array($releases)) {
+            foreach ($releases as $release) {
+                $tag = isset($release['tag_name']) ? ltrim((string) $release['tag_name'], 'v') : '';
+                if (!empty($release['draft']) || !empty($release['prerelease']) || !preg_match('/^\d+\.\d+\.\d+(\.\d+)?$/', $tag)) {
+                    continue;
+                }
+                if ($latest === '' || version_compare($tag, $latest, '>')) {
+                    $latest = $tag;
+                }
+            }
+        }
+        if ($latest === '') {
+            return is_array($cached) && !empty($cached['version']) ? $cached['version'] : self::FALLBACK_VERSION;
+        }
+        Configuration::updateValue(self::LATEST_KEY, json_encode(array('version' => $latest, 'time' => time())));
+
+        return $latest;
+    }
+
+    private function httpGet($url)
+    {
+        $headers = array('User-Agent: buhocps9check', 'Accept: application/vnd.github+json');
+        if (function_exists('curl_init')) {
+            $ch = curl_init($url);
+            curl_setopt_array($ch, array(
+                CURLOPT_RETURNTRANSFER => true,
+                CURLOPT_CONNECTTIMEOUT => 3,
+                CURLOPT_TIMEOUT => 5,
+                CURLOPT_HTTPHEADER => $headers,
+                CURLOPT_FOLLOWLOCATION => true,
+            ));
+            $body = curl_exec($ch);
+            $code = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+            curl_close($ch);
+
+            return $code === 200 ? (string) $body : '';
+        }
+        $context = stream_context_create(array('http' => array('timeout' => 5, 'header' => implode("\r\n", $headers))));
+        $body = @file_get_contents($url, false, $context);
+
+        return $body === false ? '' : $body;
+    }
+
+    /**
+     * Nota en HTML con estilos en línea, para copiar en un email o en una nota de ticket.
+     *
+     * @return string
+     */
+    public function clientNoteHtml(array $report)
+    {
+        $messages = $this->messages();
+        $e = function ($text) {
+            return htmlspecialchars((string) $text, ENT_QUOTES, 'UTF-8');
+        };
+        $latest = $this->latestPrestaShopVersion();
+        $theme = $report['theme'];
+        $themeName = $theme['name'] !== '' ? $theme['name'] : '?';
+        $warehouse = stripos($theme['name'], 'warehouse') !== false
+            || (isset($theme['parent']) && stripos($theme['parent'], 'warehouse') !== false);
+        $colors = array(
+            'blocked' => array('#fde3e1', '#a1211b'),
+            'review' => array('#fff3d6', '#6b5200'),
+            'retired' => array('#eee7f8', '#5a3f8c'),
+        );
+        $h2 = '<h3 style="margin:22px 0 8px;font-size:16px;color:#173f7a;">';
+        $td = 'padding:8px 10px;border-bottom:1px solid #d7e0ec;vertical-align:top;';
+        $th = 'padding:8px 10px;text-align:left;background:#2466a8;color:#ffffff;font-weight:bold;';
+
+        $html = '<div style="font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.5;color:#1b2a44;max-width:780px;">';
+        $html .= '<div style="background:#173f7a;color:#ffffff;padding:16px 20px;border-radius:8px 8px 0 0;">'
+            . '<div style="font-size:12px;letter-spacing:1px;opacity:.85;">' . $e(function_exists('mb_strtoupper') ? mb_strtoupper($messages['note_title_small'], 'UTF-8') : strtoupper($messages['note_title_small'])) . '</div>'
+            . '<div style="font-size:20px;font-weight:bold;">' . $e(sprintf($messages['note_title'], $latest)) . '</div>'
+            . '<div style="font-size:13px;opacity:.9;">' . $e(Configuration::get('PS_SHOP_NAME')) . '</div></div>';
+        $html .= '<table cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;background:#f4f8ff;border:1px solid #d7e0ec;">';
+        foreach (array(
+            $messages['note_current'] => _PS_VERSION_,
+            $messages['note_target'] => sprintf($messages['note_target_value'], $latest),
+            $messages['note_theme'] => $themeName,
+            $messages['note_date'] => $report['date'],
+        ) as $label => $value) {
+            $html .= '<tr><td style="' . $td . 'width:40%;font-weight:bold;">' . $e($label) . '</td><td style="' . $td . '">' . $e($value) . '</td></tr>';
+        }
+        $html .= '</table>';
+
+        $html .= '<p style="margin:16px 0 8px;">' . $e(sprintf($messages['note_intro'], _PS_VERSION_, $latest)) . '</p>';
+        $html .= '<p style="margin:12px 0;padding:12px 16px;background:#fff8e6;border-left:4px solid #f0a020;font-size:15px;"><strong>'
+            . $e($messages['note_budget']) . '</strong> ________ €</p>';
+
+        $html .= $h2 . $e($messages['note_work_title']) . '</h3><ul style="margin:0;padding-left:20px;">';
+        foreach (array('note_work_dev', 'note_work_time', 'note_work_tests', 'note_work_switch') as $key) {
+            $html .= '<li style="margin-bottom:6px;">' . $e($messages[$key]) . '</li>';
+        }
+        $html .= '</ul>';
+
+        $html .= $h2 . $e($messages['note_theme_title']) . '</h3><p style="margin:0;">'
+            . $e($warehouse ? sprintf($messages['note_theme_update'], $latest) : sprintf($messages['note_theme_replace'], $themeName)) . '</p>';
+
+        $rows = '';
+        $ok = 0;
+        foreach ($report['modules'] as $module) {
+            if (!$module['installed']) {
+                continue;
+            }
+            if (!isset($colors[$module['status']])) {
+                if (in_array($module['status'], array('probable', 'ready', 'native'), true)) {
+                    $ok++;
+                }
+                continue;
+            }
+            $color = $colors[$module['status']];
+            $note = $module['note'] . ($module['active'] ? '' : ' ' . $messages['action_disabled']);
+            $rows .= '<tr><td style="' . $td . '"><strong>' . $e($module['display_name']) . '</strong><br><span style="color:#6b7a90;font-size:12px;">' . $e($module['name']) . '</span></td>'
+                . '<td style="' . $td . '">' . $e($module['version']) . '</td>'
+                . '<td style="' . $td . '"><span style="display:inline-block;background:' . $color[0] . ';color:' . $color[1] . ';font-weight:bold;font-size:12px;padding:2px 10px;border-radius:12px;white-space:nowrap;">' . $e($module['status_label']) . '</span></td>'
+                . '<td style="' . $td . 'font-size:13px;">' . $e($note) . '</td></tr>';
+        }
+        $html .= $h2 . $e($messages['note_modules_title']) . '</h3>';
+        if ($rows === '') {
+            $html .= '<p style="margin:0;">' . $e($messages['note_modules_none']) . '</p>';
+        } else {
+            $html .= '<table cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;font-size:14px;">'
+                . '<tr><th style="' . $th . 'width:30%;">' . $e($messages['xlsx_module']) . '</th><th style="' . $th . 'width:10%;">' . $e($messages['xlsx_version']) . '</th>'
+                . '<th style="' . $th . 'width:16%;">' . $e($messages['xlsx_result']) . '</th><th style="' . $th . '">' . $e($messages['xlsx_note']) . '</th></tr>'
+                . $rows . '</table>';
+        }
+        if ($ok > 0) {
+            $html .= '<p style="margin:10px 0 0;color:#6b7a90;font-size:13px;">' . $e(sprintf($messages['note_modules_ok'], $ok)) . '</p>';
+        }
+
+        return $html . '</div>';
     }
 
     /**

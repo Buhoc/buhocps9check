@@ -8,7 +8,7 @@
 <div class="buhoc-admin bpc">
   <header class="bs-header"><img src="{$bpc.logo|escape:'htmlall':'UTF-8'}" alt="Buhoc"><div><span class="bs-eyebrow">{l s='BUHOC · MIGRATION' mod='buhocps9check'}</span><h1>{l s='PrestaShop 9 compatibility' mod='buhocps9check'}</h1></div><span class="bs-shop">{$bpc.shop|escape:'htmlall':'UTF-8'}</span></header>
 
-  <form method="post" action="{$bpc.action|escape:'htmlall':'UTF-8'}" class="bpc-card bpc-intro">
+  <form method="post" action="{$bpc.action|escape:'htmlall':'UTF-8'}" class="bpc-card bpc-intro" id="bpc-form">
     <div>
       <h2>{l s='What will break when you move to PrestaShop 9?' mod='buhocps9check'}</h2>
       <p>{l s='The analysis reads the code of every module, your theme, your overrides and the server. It changes nothing in the shop. On shops with many modules it can take a minute.' mod='buhocps9check'}</p>
@@ -39,6 +39,18 @@
       <div class="bpc-stat bpc-ok"><strong>{$r.ok_modules|intval}</strong><span>{l s='Modules without problems' mod='buhocps9check'}</span></div>
     </div>
     <p class="bpc-muted">{l s='Counts cover installed modules. Analysis of %1$s. Data: %2$s.' sprintf=[$r.date, $r.source] mod='buhocps9check'}</p>
+
+    <div class="bpc-card bpc-clientnote">
+      <h2>{l s='Note for the client' mod='buhocps9check'}</h2>
+      <p>{l s='A summary ready to paste in an email or in a SupportPal ticket note: current and proposed version, budget line to fill in, how we work, theme and modules with problems.' mod='buhocps9check'}</p>
+      <div class="bpc-buttons">
+        <button type="button" class="btn btn-primary" data-bpc-copy="rich" data-done="{l s='Copied' mod='buhocps9check'}">{l s='Copy for email or ticket' mod='buhocps9check'}</button>
+        <button type="button" class="btn btn-default" data-bpc-copy="code" data-done="{l s='Copied' mod='buhocps9check'}">{l s='Copy HTML code' mod='buhocps9check'}</button>
+        <button type="submit" form="bpc-form" name="submitBuhocps9checkHtml" value="1" class="btn btn-default">{l s='Download HTML' mod='buhocps9check'}</button>
+      </div>
+      <div class="bpc-note-preview">{$bpc.client_note nofilter}</div>
+      <details><summary>{l s='HTML code' mod='buhocps9check'}</summary><textarea class="bpc-note-code" readonly rows="8">{$bpc.client_note|escape:'htmlall':'UTF-8'}</textarea></details>
+    </div>
 
     <div class="bpc-cols">
       <div class="bpc-card">

@@ -45,6 +45,71 @@
       apply('problems');
     }
 
+    // Nota para el cliente: copia con formato (email, SupportPal) o el código HTML.
+    var preview = root.querySelector('.bpc-note-preview');
+    var code = root.querySelector('.bpc-note-code');
+    var copyButtons = root.querySelectorAll('[data-bpc-copy]');
+
+    function done(button) {
+      var label = button.innerHTML;
+      button.innerHTML = button.getAttribute('data-done') || label;
+      setTimeout(function () {
+        button.innerHTML = label;
+      }, 2000);
+    }
+
+    function copySelection(node) {
+      var range = document.createRange();
+      range.selectNodeContents(node);
+      var selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      var ok = false;
+      try {
+        ok = document.execCommand('copy');
+      } catch (err) {
+        ok = false;
+      }
+      selection.removeAllRanges();
+      return ok;
+    }
+
+    for (var c = 0; c < copyButtons.length; c++) {
+      copyButtons[c].onclick = function () {
+        var button = this;
+        if (!preview || !code) {
+          return;
+        }
+        if (button.getAttribute('data-bpc-copy') === 'code') {
+          if (navigator.clipboard && window.isSecureContext) {
+            navigator.clipboard.writeText(code.value).then(function () {
+              done(button);
+            });
+          } else {
+            code.select();
+            document.execCommand('copy');
+            done(button);
+          }
+          return;
+        }
+        if (navigator.clipboard && window.ClipboardItem && window.isSecureContext) {
+          var item = new window.ClipboardItem({
+            'text/html': new Blob([code.value], { type: 'text/html' }),
+            'text/plain': new Blob([preview.innerText], { type: 'text/plain' })
+          });
+          navigator.clipboard.write([item]).then(function () {
+            done(button);
+          }, function () {
+            if (copySelection(preview)) {
+              done(button);
+            }
+          });
+        } else if (copySelection(preview)) {
+          done(button);
+        }
+      };
+    }
+
     var scan = root.querySelector('.bpc-scan');
     if (scan) {
       scan.form.onsubmit = function (e) {

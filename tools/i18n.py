@@ -128,10 +128,44 @@ ES = {
     'PrestaShop MCP Server is not installed. It is available in the PrestaShop Marketplace for PrestaShop 8.2 and later.':
         'PrestaShop MCP Server no está instalado. Lo encontrarás en el Marketplace de PrestaShop, para PrestaShop 8.2 y posteriores.',
     'PrestaShop 9 Compatibility Checker': 'Comprobador de compatibilidad con PrestaShop 9',
-    'Check whether the developer has released an update compatible with PrestaShop 9. If there is none, the module will have to be adapted or replaced.':
-        'Revisar si el desarrollador tiene una actualización compatible con PrestaShop 9. Si no la hay, habrá que adaptar o sustituir el módulo.',
-    'It may work with limitations. Check whether the developer has released an update compatible with PrestaShop 9.':
-        'Puede funcionar con limitaciones. Revisar si el desarrollador tiene una actualización compatible con PrestaShop 9.',
+    'You must provide us with an update compatible with PrestaShop 9. If there is none, you can ask us for an alternative module to buy instead.':
+        'Debe proporcionarnos una actualización compatible con PrestaShop 9. Si no la hay, nos puede consultar para darle una alternativa de compra de este módulo.',
+    'PrestaShop update': 'Actualización de PrestaShop',
+    'Update of your shop to PrestaShop %s': 'Actualización de su tienda a PrestaShop %s',
+    'Installed PrestaShop version': 'Versión de PrestaShop instalada',
+    'Proposed version': 'Versión propuesta',
+    'PrestaShop %s (latest version available)': 'PrestaShop %s (última versión disponible)',
+    'Current theme': 'Tema actual',
+    'Analysis date': 'Fecha del análisis',
+    'We have analysed your shop, which runs PrestaShop %1$s. We propose updating it to PrestaShop %2$s, the latest version available. Below you will find how we work and the modules that need attention.':
+        'Hemos analizado su tienda, que funciona con PrestaShop %1$s. Le proponemos actualizarla a PrestaShop %2$s, la última versión disponible. A continuación le explicamos cómo trabajamos y qué módulos necesitan atención.',
+    'The budget for the update is:': 'El presupuesto de la actualización es de:',
+    'How we work': 'Forma de trabajo',
+    'We work in a development environment, a separate copy of the shop, so the current shop is not affected or interrupted and keeps selling as usual.':
+        'Trabajamos en un entorno de desarrollo, una copia aparte de la tienda, para no perjudicar ni obstaculizar el funcionamiento de la tienda actual, que sigue vendiendo con normalidad.',
+    'The work takes about one month from the acceptance of the budget.':
+        'El plazo es de un mes aproximadamente desde la aceptación del presupuesto.',
+    'The move to production is done once all the necessary tests have been carried out.':
+        'El paso a producción se realiza una vez hechas todas las pruebas necesarias.',
+    'On the day of the switch, the shop in production is stopped for about one hour to copy the latest data (orders, customers, stock, etc.) and move to production.':
+        'El día del cambio, la tienda en producción queda parada durante una hora aproximadamente para copiar los últimos datos (pedidos, clientes, stock, etc.) y pasar a producción.',
+    'Theme': 'Tema',
+    'Your shop uses the theme «%s». We will install the latest version of the Warehouse theme to replace it, adapting it to the current style of your shop.':
+        'Su tienda usa el tema «%s». Instalaremos la última versión del tema Warehouse para sustituirlo, adaptándolo al estilo actual de la tienda.',
+    'Your shop already uses the Warehouse theme. We will update it to its latest version compatible with PrestaShop %s.':
+        'Su tienda ya usa el tema Warehouse. Lo actualizaremos a su última versión compatible con PrestaShop %s.',
+    'Modules that need attention': 'Módulos que necesitan atención',
+    'No installed module has known problems with PrestaShop 9.': 'Ningún módulo instalado tiene problemas conocidos con PrestaShop 9.',
+    'The other %d installed modules have no known problems. They will also be tested in the development environment.':
+        'Los otros %d módulos instalados no tienen problemas conocidos. También se probarán en el entorno de desarrollo.',
+    'Note for the client': 'Nota para el cliente',
+    'A summary ready to paste in an email or in a SupportPal ticket note: current and proposed version, budget line to fill in, how we work, theme and modules with problems.':
+        'Resumen listo para pegar en un email o en una nota de ticket de SupportPal: versión actual y propuesta, línea de presupuesto para completar, forma de trabajo, tema y módulos con problemas.',
+    'Copied': 'Copiado',
+    'Copy for email or ticket': 'Copiar para email o ticket',
+    'Copy HTML code': 'Copiar código HTML',
+    'Download HTML': 'Descargar HTML',
+    'HTML code': 'Código HTML',
     'PrestaShop 9 no longer includes it. If you use it, look for an alternative module.':
         'PrestaShop 9 ya no lo incluye. Si se usa, buscar un módulo alternativo.',
     'It is disabled in the current shop: if it is no longer used, it does not need to be migrated.':
