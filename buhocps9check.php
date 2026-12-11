@@ -58,7 +58,7 @@ class Buhocps9check extends Module
     {
         $this->name = 'buhocps9check';
         $this->tab = 'administration';
-        $this->version = '1.6.1';
+        $this->version = '1.6.2';
         $this->author = 'Buhoc';
         $this->need_instance = 0;
         $this->bootstrap = true;

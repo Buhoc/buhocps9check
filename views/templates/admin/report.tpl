@@ -6,7 +6,7 @@
  * @license   MIT
  *}
 <div class="buhoc-admin bpc">
-  <header class="bs-header"><img src="{$bpc.logo|escape:'htmlall':'UTF-8'}" alt="Buhoc"><div><span class="bs-eyebrow">{l s='BUHOC · MIGRATION' mod='buhocps9check'}</span><h1>{l s='PrestaShop 9 compatibility' mod='buhocps9check'}</h1></div><span class="bs-shop">{$bpc.shop|escape:'htmlall':'UTF-8'}</span></header>
+  <header class="bs-header"><img src="{$bpc.logo|escape:'htmlall':'UTF-8'}" alt="Buhoc"><div><span class="bs-eyebrow">{l s='BUHOC · MIGRATION' mod='buhocps9check'} · v{$bpc.version|escape:'htmlall':'UTF-8'}</span><h1>{l s='PrestaShop 9 compatibility' mod='buhocps9check'}</h1></div><span class="bs-shop">{$bpc.shop|escape:'htmlall':'UTF-8'}</span></header>
 
   <form method="post" action="{$bpc.action|escape:'htmlall':'UTF-8'}" class="bpc-card bpc-intro" id="bpc-form">
     <div>
