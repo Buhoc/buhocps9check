@@ -58,7 +58,7 @@ class Buhocps9check extends Module
     {
         $this->name = 'buhocps9check';
         $this->tab = 'administration';
-        $this->version = '1.6.2';
+        $this->version = '1.6.3';
         $this->author = 'Buhoc';
         $this->need_instance = 0;
         $this->bootstrap = true;
@@ -142,6 +142,21 @@ class Buhocps9check extends Module
         return true;
     }
 
+    /**
+     * URL of a CSS or JS file of the module. From PrestaShop 8 on it carries the version, so browsers
+     * load the new file after an upgrade. PrestaShop 1.6 and 1.7 look for the file on disk with the
+     * whole URL and drop it when it has a query string, so there it goes without the version.
+     */
+    private function mediaUri($file)
+    {
+        $uri = $this->_path . $file;
+        if (version_compare(_PS_VERSION_, '8.0.0', '>=')) {
+            $uri .= '?v=' . rawurlencode($this->version);
+        }
+
+        return $uri;
+    }
+
     public function getContent()
     {
         if (Tools::isSubmit('submitBuhocps9checkTexts') || Tools::isSubmit('submitBuhocps9checkTextsReset')) {
@@ -175,9 +190,8 @@ class Buhocps9check extends Module
             }
         }
 
-        // La versión en la URL evita que el navegador use el CSS y el JS de una versión anterior.
-        $this->context->controller->addCSS($this->_path . 'views/css/admin.css?v=' . $this->version);
-        $this->context->controller->addJS($this->_path . 'views/js/admin.js?v=' . $this->version);
+        $this->context->controller->addCSS($this->mediaUri('views/css/admin.css'));
+        $this->context->controller->addJS($this->mediaUri('views/js/admin.js'));
 
         $this->context->smarty->assign(array('bpc' => array(
             'logo' => $this->_path . 'logo.png?v=' . $this->version,

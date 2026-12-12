@@ -1,5 +1,11 @@
 # Historial de cambios
 
+## 1.6.3 (12 de diciembre de 2026)
+
+- Corregido: en PrestaShop 1.6 y 1.7 la página del módulo salía sin estilos ni
+  filtros, porque esas versiones no cargan un CSS o un JS con la versión en la
+  URL. Desde PrestaShop 8 se sigue añadiendo la versión.
+
 ## 1.6.2
 
 - La cabecera de la configuración muestra la versión del módulo, como en el resto de módulos Buhoc.
