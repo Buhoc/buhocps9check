@@ -179,5 +179,5 @@
     </div>
   </div>
 
-  <footer class="bs-footer">{l s='Developed by' mod='buhocps9check'} <strong>Buhoc</strong> · {l s='PrestaShop 9 Compatibility Checker' mod='buhocps9check'} {$bpc.version|escape:'htmlall':'UTF-8'} · <a href="https://www.buhoc.com/" target="_blank" rel="noopener">buhoc.com</a></footer>
+  {include file=$bpc.pie_tpl buhoc_pie=$bpc.pie}
 </div>

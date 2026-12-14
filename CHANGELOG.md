@@ -1,5 +1,10 @@
 # Historial de cambios
 
+## 1.6.4 (14 de diciembre de 2026)
+
+- Guía de instalación y uso en PDF, en español e inglés, dentro del módulo (`docs/`) y enlazada desde el pie de la configuración.
+- Pie común de los módulos Buhoc, con enlace a buhoc.com en pestaña nueva.
+
 ## 1.6.3 (12 de diciembre de 2026)
 
 - Corregido: en PrestaShop 1.6 y 1.7 la página del módulo salía sin estilos ni

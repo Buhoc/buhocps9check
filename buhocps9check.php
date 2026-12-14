@@ -58,7 +58,7 @@ class Buhocps9check extends Module
     {
         $this->name = 'buhocps9check';
         $this->tab = 'administration';
-        $this->version = '1.6.3';
+        $this->version = '1.6.4';
         $this->author = 'Buhoc';
         $this->need_instance = 0;
         $this->bootstrap = true;
@@ -197,6 +197,8 @@ class Buhocps9check extends Module
             'logo' => $this->_path . 'logo.png?v=' . $this->version,
             'shop' => Configuration::get('PS_SHOP_NAME'),
             'version' => $this->version,
+            'pie' => $this->buhocFooter(),
+            'pie_tpl' => _PS_MODULE_DIR_ . $this->name . '/views/templates/admin/pie-buhoc.tpl',
             'action' => $this->configureUrl(),
             'report' => $report,
             'client_note' => $report ? $this->clientNoteHtml($report) : '',
@@ -214,6 +216,27 @@ class Buhocps9check extends Module
         )));
 
         return $this->display(__FILE__, 'views/templates/admin/report.tpl');
+    }
+
+    /**
+     * Common Buhoc footer: link to buhoc.com and to the PDF guides in docs/.
+     * Same syntax as the rest of the module, so it still runs on PHP 5.6.
+     */
+    private function buhocFooter()
+    {
+        $guides = array();
+        foreach (array('es' => 'Guía (ES)', 'en' => 'Guide (EN)') as $lang => $label) {
+            if (is_file(_PS_MODULE_DIR_ . $this->name . '/docs/readme_' . $lang . '.pdf')) {
+                $guides[] = array('label' => $label, 'url' => $this->_path . 'docs/readme_' . $lang . '.pdf');
+            }
+        }
+
+        return array(
+            'by' => $this->l('Developed by', 'report'),
+            'name' => $this->l('PrestaShop 9 Compatibility Checker', 'report'),
+            'version' => $this->version,
+            'guides' => $guides,
+        );
     }
 
     private function configureUrl()
