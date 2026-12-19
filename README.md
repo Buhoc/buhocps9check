@@ -15,6 +15,12 @@ Módulo gratuito y de código abierto (licencia MIT) de [Buhoc](https://www.buho
 
 🚚 **Guía para migrar a PrestaShop 9:** [www.buhoc.com/migrar-prestashop-9/](https://www.buhoc.com/migrar-prestashop-9/)
 
+## Demostración en vídeo
+
+[![Comprobar la compatibilidad con PrestaShop 9](https://www.buhoc.com/wp-content/uploads/2026/12/miniatura-ps9check.jpg)](https://www.buhoc.com/videos-prestashop/comprobar-compatibilidad-prestashop-9/)
+
+[Ver cómo revisar módulos, servidor y overrides antes de migrar en 1 min 24 s](https://www.buhoc.com/videos-prestashop/comprobar-compatibilidad-prestashop-9/)
+
 ## Qué comprueba
 
 **Módulos** (lee su código, no los ejecuta):
